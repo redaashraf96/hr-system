@@ -269,9 +269,9 @@ async function mapPicker(f) {
   f.querySelector('.grid').after(box);
   try { loadCss(LEAF + '.css'); await loadScript(LEAF + '.js'); } catch (e) { box.querySelector('.mapC').textContent = e.message; return; }
   const start = lat.value && lng.value ? [Number(lat.value), Number(lng.value)] : [25.1124, 55.1980];
-  const map = L.map(box.querySelector('.mapC'), { zoomControl: true }).setView(start, lat.value ? 17 : 11);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
-  const mk = L.marker(start, { draggable: true }); const circ = L.circle(start, { radius: Number(rad?.value || 150), color: '#5b6cff', weight: 1.5, fillOpacity: .12 });
+  const map = window.L.map(box.querySelector('.mapC'), { zoomControl: true }).setView(start, lat.value ? 17 : 11);
+  window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+  const mk = window.L.marker(start, { draggable: true }); const circ = window.L.circle(start, { radius: Number(rad?.value || 150), color: '#5b6cff', weight: 1.5, fillOpacity: .12 });
   if (lat.value) { mk.addTo(map); circ.addTo(map); }
   const set = (ll, pan) => { lat.value = ll.lat.toFixed(6); lng.value = ll.lng.toFixed(6); mk.setLatLng(ll).addTo(map); circ.setLatLng(ll).addTo(map); if (pan) map.setView(ll, 17); };
   map.on('click', e => set(e.latlng)); mk.on('dragend', () => set(mk.getLatLng()));
