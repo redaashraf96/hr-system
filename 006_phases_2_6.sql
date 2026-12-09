@@ -635,7 +635,7 @@ begin
   v_cap := (s.basic + s.housing + s.transport + s.other) * 24;
   v_grat := round(least(v_grat, v_cap), 2);
   select coalesce(balance, 0) into v_leave from public.my_leave_balances(e.person_id, extract(year from p_end)::int) where leave_type = 'annual';
-  v_month_pay := round((s.basic + s.housing + s.transport + s.other) / 30 * extract(day from p_end), 2);
+  v_month_pay := round((s.basic + s.housing + s.transport + s.other) / 30 * least(extract(day from p_end), 30), 2);
   return jsonb_build_object('hire_date', e.hire_date, 'end_date', p_end, 'service_days', v_days, 'service_years', round(v_years, 2),
     'basic', s.basic, 'gross', s.basic + s.housing + s.transport + s.other,
     'gratuity', v_grat, 'leave_days', greatest(v_leave, 0), 'leave_pay', round(greatest(v_leave, 0) * v_daily, 2),
