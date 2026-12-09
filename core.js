@@ -3,6 +3,8 @@ window.App = (() => {
 const SB_URL = 'https://ozzztcfgrmcgnogudocc.supabase.co';
 const SB_KEY = 'sb_publishable_cbUJSlEEqbRGIIWtYGkBXA_jlsN1VEu';
 const BUCKET = 'hr-documents';
+const AUTH_TYPE = (location.hash.match(/[#&]type=(invite|recovery|signup|magiclink)/) || [])[1] || '';
+const PAYROLL_ON = false;   // payroll screens hidden for now — set to true to bring them back
 const sb = supabase.createClient(SB_URL, SB_KEY);
 
 /* ---------- i18n: key -> [ar, en] ---------- */
@@ -142,6 +144,7 @@ const coOpts = (list = hrCos()) => list.map(c => [c.id, cname(c)]);
 
 /* ---------- nav ---------- */
 const I = {
+  door: '<path d="M4 21h16"/><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><circle cx="14.5" cy="12" r="1"/>', note: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>', coffee: '<path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3"/>', upload: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
   spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
 home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>', mega: '<path d="M3 11v2l13 5V6z"/><path d="M16 9a3 3 0 0 1 0 6"/>', box: '<path d="M3 7 12 3l9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>',
 plane: '<path d="M2 16 22 4l-6 16-4-6z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', grid: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
@@ -152,12 +155,12 @@ const NAV = [
   ['', [['dashboard', 'home', isStaff]]],
   ['g_company', [['companies', 'doc', anyHR], ['announcements', 'mega', () => true], ['assets', 'box', anyHR]]],
   ['g_leave', [['leaveRequests', 'plane', isStaff, 'leave'], ['calendar', 'cal', isStaff]]],
-  ['g_att', [['liveBoard', 'pin', isStaff], ['wfhRequests', 'house', isStaff, 'wfh'], ['shifts', 'grid', anyHR], ['attendance', 'clock', isStaff], ['exceptions', 'swap', anyHR, 'exc']]],
-  ['g_pay', [['payroll', 'table', anyHR], ['adjustments', 'pm', anyHR], ['loans', 'coin', anyHR, 'loan'], ['expenses', 'rec', anyHR, 'exp'], ['transactions', 'bank', anyHR]]],
+  ['g_att', [['liveBoard', 'pin', isStaff], ['wfhRequests', 'house', isStaff, 'wfh'], ['shifts', 'grid', anyHR], ['permissions', 'door', isStaff, 'perm'], ['dailyReports', 'note', isStaff], ['weeklyScore', 'chart', isStaff], ['attendance', 'clock', isStaff], ['exceptions', 'swap', anyHR, 'exc']]],
+  ['g_pay', [['payroll', 'table', () => PAYROLL_ON && anyHR()], ['adjustments', 'pm', () => PAYROLL_ON && anyHR()], ['loans', 'coin', anyHR, 'loan'], ['expenses', 'rec', anyHR, 'exp'], ['transactions', 'bank', () => PAYROLL_ON && anyHR()]]],
   ['g_perf', [['goals', 'target', isStaff]]],
   ['g_people', [['employees', 'users', isStaff], ['letters', 'mail', anyHR, 'letter']]],
   ['g_settings', [['config', 'gear', anyHR], ['roles', 'shield', isSuper]]],
-  ['g_me', [['myHome', 'spark', () => !!S.me?.person_id], ['myProfile', 'user', () => !!S.me?.person_id], ['myLeave', 'plane', () => !!S.me?.person_id], ['myAttendance', 'clock', () => !!S.me?.person_id], ['myPay', 'wallet', () => !!S.me?.person_id], ['myRequests', 'inbox', () => !!S.me?.person_id]]],
+  ['g_me', [['myHome', 'spark', () => !!S.me?.person_id], ['myProfile', 'user', () => !!S.me?.person_id], ['myLeave', 'plane', () => !!S.me?.person_id], ['myAttendance', 'clock', () => !!S.me?.person_id], ['myPay', 'wallet', () => PAYROLL_ON && !!S.me?.person_id], ['myRequests', 'inbox', () => !!S.me?.person_id]]],
 ];
 const counts = {};
 function drawNav() {
@@ -169,16 +172,26 @@ function markNav() { const v = (location.hash.slice(1) || '').split(/[-/]/)[0] |
 async function refreshCounts() {
   if (!isStaff()) return;
   try {
-    const [lv, ex, ln, lt, ax, wf] = await Promise.all([
+    const [lv, ex, ln, lt, ax, wf, pm] = await Promise.all([
       sb.from('leave_requests').select('id', { count: 'exact', head: true }).in('status', anyHR() ? ['pending', 'manager_approved'] : ['pending']),
       sb.from('expense_claims').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       sb.from('loans').select('id', { count: 'exact', head: true }).eq('status', 'requested'),
       sb.from('letter_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       sb.from('attendance_exceptions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      sb.from('wfh_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending')]);
-    counts.leave = lv.count || 0; counts.exp = ex.count || 0; counts.loan = ln.count || 0; counts.letter = lt.count || 0; counts.exc = ax.count || 0; counts.wfh = wf.count || 0;
+      sb.from('wfh_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      sb.from('permission_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending')]);
+    counts.leave = lv.count || 0; counts.exp = ex.count || 0; counts.loan = ln.count || 0; counts.letter = lt.count || 0; counts.exc = ax.count || 0; counts.wfh = wf.count || 0; counts.perm = pm.count || 0;
     drawNav();
   } catch (e) { console.warn(e); }
+}
+
+/* ---------- first sign-in from an invitation / password reset ---------- */
+function setPassword(welcome) {
+  const PS = [['password', 'password', { req: 1, ltr: 1, label: t('newPassword'), attrs: ' minlength="8" autocomplete="new-password"' }], ['password2', 'password', { req: 1, ltr: 1, label: t('confirmPassword'), attrs: ' minlength="8" autocomplete="new-password"' }]];
+  modal(welcome ? t('welcomeSetPw') : t('newPassword'), `${welcome ? `<p class="mut">${t('welcomeSetPwHint')}</p>` : ''}<div class="grid">${fields(PS)}</div>`, async f => {
+    if (f.elements.password.value !== f.elements.password2.value) throw new Error('PASSWORD_MISMATCH');
+    const r = await sb.auth.updateUser({ password: f.elements.password.value }); if (r.error) throw r.error; toast(t('saved'));
+  });
 }
 
 /* ---------- boot & router ---------- */
@@ -217,13 +230,15 @@ async function start() {
   if (S.filter && !coById(S.filter)) S.filter = '';
   const mine = personById(S.me.person_id);
   $('#meName').textContent = mine ? pname(mine) : S.user.email.split('@')[0]; $('#meEmail').textContent = S.user.email; $('#meAv').textContent = mine ? initials(mine) : S.user.email[0].toUpperCase();
+  if (AUTH_TYPE || /access_token=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   drawCo(); drawNav(); show('app'); route(); refreshCounts();
+  if (AUTH_TYPE === 'invite' || AUTH_TYPE === 'recovery') setPassword(AUTH_TYPE === 'invite');
 }
 $('#coFilter').onchange = e => { S.filter = e.target.value; try { localStorage.setItem('hr_co', S.filter); } catch (x) {} route(); };
 $('#loginForm').addEventListener('submit', async e => { e.preventDefault(); $('#loginMsg').textContent = ''; const { error } = await sb.auth.signInWithPassword({ email: $('#loginEmail').value.trim(), password: $('#loginPass').value }); if (error) { $('#loginMsg').textContent = errMsg(error); return; } start(); });
 $('#forgotBtn').onclick = async () => { const em = $('#loginEmail').value.trim(); if (!em) { $('#loginMsg').textContent = t('enterEmail'); return; } const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname }); $('#loginMsg').textContent = error ? errMsg(error) : t('resetSent'); };
 $('#logoutBtn').onclick = async () => { await sb.auth.signOut(); S.me = null; location.hash = ''; show('login'); };
-sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') setTimeout(() => modal(t('newPassword'), `<div class="grid">${fields([['password', 'password', { req: 1, ltr: 1, label: t('newPassword'), attrs: ' minlength="8" autocomplete="new-password"' }]])}</div>`, async f => { const r = await sb.auth.updateUser({ password: f.elements.password.value }); if (r.error) throw r.error; toast(t('saved')); }), 300); });
+sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY' && !AUTH_TYPE) setTimeout(() => modal(t('newPassword'), `<div class="grid">${fields([['password', 'password', { req: 1, ltr: 1, label: t('newPassword'), attrs: ' minlength="8" autocomplete="new-password"' }]])}</div>`, async f => { const r = await sb.auth.updateUser({ password: f.elements.password.value }); if (r.error) throw r.error; toast(t('saved')); }), 300); });
 $('#globalSearch').addEventListener('input', e => {
   const s = e.target.value.trim().toLowerCase(), box = $('#searchRes');
   if (s.length < 2) { box.hidden = true; return; }
@@ -266,5 +281,5 @@ function table(cols, rows, o = {}) {
 const deviceId = () => { try { let d = localStorage.getItem('hr_device'); if (!d) { d = 'dv-' + crypto.randomUUID(); localStorage.setItem('hr_device', d); } return d; } catch (e) { return null; } };
 return { sb, BUCKET, S, D, ERR, deviceId, t, L, esc, $, $$, q, toast, fail, errMsg, pad, ymd, today, parseD, addDays, daysLeft, monthStart, money, fmtD, fmtT, monthName, lvl, daysTxt, pill, opt, downloadText, csvRow, parseCSV,
   pname, pn, personById, cname, cn, coById, isSuper, isHR, anyHR, hrCos, isMgr, isStaff, initials, dtName, ltName, inFilter, filterCos, fields, readForm, modal, confirmBox, uploadFile, openFile, personOpts, coOpts,
-  views, route, reload, start, drawDocs, I, drawNav, tabs, seg, table, refreshCounts, get lang() { return lang; } };
+  views, route, reload, start, drawDocs, I, drawNav, setPassword, counts, payrollOn: PAYROLL_ON, tabs, seg, table, refreshCounts, get lang() { return lang; } };
 })();

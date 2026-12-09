@@ -27,9 +27,9 @@ views.liveBoard = async m => {
   const C = k => vis.filter(r => r.state === k).length;
   const late = vis.filter(r => (r.state === 'at_office' || r.state === 'at_home') && r.minutes_late > 0).length;
   const issues = r => r.state === 'missing' || (r.flags || []).length || r.minutes_late > 0 && ['at_office', 'at_home'].includes(r.state) || (r.state === 'at_home' && r.expected_mode !== 'home');
-  const order = { missing: 0, at_home: 1, at_office: 2, not_started: 3, checked_out: 4, on_leave: 5, day_off: 6 };
+  const order = { missing: 0, at_home: 1, at_office: 2, on_break: 2, on_permission: 3, not_started: 3, checked_out: 4, on_leave: 5, day_off: 6 };
   const list = vis.filter(r => !issuesOnly || issues(r)).sort((a, b) => (order[a.state] - order[b.state]) || pn(a.person_id).localeCompare(pn(b.person_id)));
-  const stCls = { at_office: 'ok', at_home: 'info', checked_out: '', missing: 'bad', not_started: '', on_leave: 'info', day_off: '' };
+  const stCls = { at_office: 'ok', at_home: 'info', on_break: 'warn', on_permission: 'warn', checked_out: '', missing: 'bad', not_started: '', on_leave: 'info', day_off: '' };
   m.innerHTML = `<div class="top"><div><h1>${t('liveBoard')}</h1><p class="n">${esc(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dubai', weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }))}</p></div><div class="tools"><label class="fld chk"><input type="checkbox" id="issOnly"${issuesOnly ? ' checked' : ''}><span>${t('onlyIssues')}</span></label><button class="btn" id="rf" type="button">${t('refresh')}</button></div></div>
   <div class="kpis"><div class="kpi"><span>${t('at_office')}</span><b style="color:var(--ok)">${C('at_office')}</b></div><div class="kpi"><span>${t('at_home')}</span><b style="color:var(--acc)">${C('at_home')}</b></div><div class="kpi key"><span>${t('missing')}</span><b>${C('missing')}</b></div><div class="kpi"><span>${t('lateBy')}</span><b class="lv-warning">${late}</b></div><div class="kpi"><span>${t('on_leave')} · ${t('day_off')}</span><b>${C('on_leave') + C('day_off')}</b></div><div class="kpi"><span>${t('checked_out')}</span><b>${C('checked_out')}</b></div></div>` +
     table([{ h: t('employee'), f: r => `<a href="#person-${r.person_id}"><b>${esc(pn(r.person_id))}</b></a><div class="mut small">${esc(coById(r.company_id)?.code || '')}</div>` },

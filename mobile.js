@@ -3,7 +3,7 @@
 const A = App, { sb, S, t, L, esc, $, $$, q, today, addDays, parseD, money, fmtT, pill, pname, personById, coById, cname, views, route } = A;
 
 Object.assign(A.D, {
-  myHome: ['مساحتي', 'My space'], tb_myAttendance: ['حضوري', 'Attendance'], tb_myLeave: ['إجازاتي', 'Time off'], tb_myPay: ['راتبي', 'Pay'], tb_myHome: ['مساحتي', 'Home'], more: ['المزيد', 'More'],
+  myHome: ['مساحتي', 'My space'], tb_myAttendance: ['حضوري', 'Attendance'], tb_myLeave: ['إجازاتي', 'Time off'], tb_myPay: ['راتبي', 'Pay'], tb_myRequests: ['طلباتي', 'Requests'], tb_myHome: ['مساحتي', 'Home'], more: ['المزيد', 'More'],
   gm: ['صباح الخير', 'Good morning'], ga: ['مساء الخير', 'Good afternoon'], ge: ['مساء الخير', 'Good evening'],
   st_none: ['لم تسجّل حضورك بعد', 'Not checked in yet'], st_office: ['في المكتب', 'At the office'], st_home: ['تعمل من المنزل', 'Working from home'],
   st_done: ['انتهى يوم عملك', 'Workday complete'], st_rest: ['يوم راحة', 'Rest day'], st_leave: ['في إجازة', 'On leave'],
@@ -21,7 +21,7 @@ const hm = mins => `${Math.floor(mins / 60)}:${String(Math.floor(mins % 60)).pad
 const toMin = s => { const [h, m] = (s || '0:0').split(':').map(Number); return h * 60 + m; };
 
 /* ---------- shell: app bar + bottom tab bar ---------- */
-const TABS = [['myHome', 'spark'], ['myAttendance', 'clock'], ['myLeave', 'plane'], ['myPay', 'wallet'], ['more', 'grid']];
+const TABS = () => [['myHome', 'spark'], ['myAttendance', 'clock'], ['myLeave', 'plane'], A.payrollOn ? ['myPay', 'wallet'] : ['myRequests', 'inbox'], ['more', 'grid']];
 function shell() {
   document.body.classList.add('mx');
   if (!$('#mNav')) {
@@ -32,9 +32,9 @@ function shell() {
   }
   const me = personById(S.me?.person_id);
   $('#mNav').hidden = !S.me?.person_id;
-  $('#mNav').innerHTML = TABS.map(([k, i]) => k === 'more' ? `<a href="#" data-more>${ico(i)}<span>${esc(t('more'))}</span></a>` : `<a href="#${k}" data-m="${k}">${ico(i)}<span>${esc(t('tb_' + k))}</span></a>`).join('');
-  $('#mBar').innerHTML = `<button type="button" class="mAv" data-rail aria-label="Menu">${esc(me ? A.initials(me) : (S.user?.email || '?')[0].toUpperCase())}</button><b id="mTitle"></b><button type="button" class="mLang" data-lang>${A.lang === 'ar' ? 'EN' : 'ع'}</button>`;
-  mark();
+  $('#mNav').innerHTML = TABS().map(([k, i]) => k === 'more' ? `<a href="#" data-more>${ico(i)}<span>${esc(t('more'))}</span></a>` : `<a href="#${k}" data-m="${k}">${ico(i)}<span>${esc(t('tb_' + k))}</span></a>`).join('');
+  $('#mBar').innerHTML = `<button type="button" class="mAv" data-rail aria-label="Menu">${esc(me ? A.initials(me) : (S.user?.email || '?')[0].toUpperCase())}</button><b id="mTitle"></b><button type="button" class="bellBtn" data-bell aria-label="Notifications">${ico('bell')}<i hidden></i></button><button type="button" class="mLang" data-lang>${A.lang === 'ar' ? 'EN' : 'ع'}</button>`;
+  mark(); A.drawBells && A.drawBells();
 }
 function mark() {
   const v = (location.hash.slice(1) || '').split('-')[0] || (S.me?.person_id ? 'myHome' : '');
@@ -53,7 +53,7 @@ views.myHome = async m => {
   const co = coById(emp.company_id), day = dubaiDay();
   const d0 = parseD(day), mon = addDays(day, -((d0.getDay() + 6) % 7)), week = [...Array(7)].map((_, i) => addDays(mon, i));
   const safe = pr => pr.then(x => x, () => null);
-  const [att, ws, sa, wf, lv, bal, pay, ann, hol, wk] = await Promise.all([
+  const [att, ws, sa, wf, lv, bal, pay, ann, hol, wk, brk, sc] = await Promise.all([
     safe(q(sb.from('attendance').select('*').eq('person_id', me).eq('day', day))),
     safe(q(sb.from('work_schedules').select('*').eq('company_id', emp.company_id))),
     safe(q(sb.from('shift_assignments').select('*, shift:shifts(name,start_time,end_time)').eq('person_id', me).gte('day', week[0]).lte('day', week[6]))),
@@ -64,6 +64,8 @@ views.myHome = async m => {
     safe(q(sb.from('announcements').select('*').order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(3))),
     safe(q(sb.from('public_holidays').select('*').gte('day', day).order('day').limit(1))),
     safe(A.loadWeekends ? A.loadWeekends(day) : Promise.resolve({})),
+    safe(q(sb.from('attendance_breaks').select('id').eq('person_id', me).is('end_at', null))),
+    A.payrollOn ? Promise.resolve(null) : safe(q(sb.rpc('weekly_scores', { p_week: week[0] }))),
   ]);
   const w = (ws || [])[0] || {}, rest = (wk || {})[me]?.weekend_days || w.weekend_days || [0, 6], a = (att || [])[0];
   const kind = d => { const s = (sa || []).find(x => x.day === d); if ((lv || []).some(r => r.start_date <= d && r.end_date >= d)) return 'leave'; if (s) return s.shift_id ? (s.mode === 'home' ? 'home' : 'office') : 'rest'; if ((hol || []).some(h => h.day === d)) return 'hol'; if (rest.includes(parseD(d).getDay())) return 'rest'; return (wf || []).some(x => x.day === d && x.status === 'approved') ? 'home' : 'office'; };
@@ -71,7 +73,7 @@ views.myHome = async m => {
   const st = (plan?.shift?.start_time || w.start_time || '09:00').slice(0, 5), en = (plan?.shift?.end_time || w.end_time || '18:00').slice(0, 5);
   const target = Math.max(60, (toMin(en) - toMin(st) + 1440) % 1440 || 480);
   const workedMin = a?.check_in ? Math.max(0, ((a.check_out ? new Date(a.check_out) : new Date()) - new Date(a.check_in)) / 60000) : 0;
-  const status = todayK === 'leave' ? 'st_leave' : a?.check_out ? 'st_done' : a?.check_in ? (a.mode === 'home' ? 'st_home' : 'st_office') : (todayK === 'rest' || todayK === 'hol') ? 'st_rest' : 'st_none';
+  const status = todayK === 'leave' ? 'st_leave' : a?.check_out ? 'st_done' : a?.check_in ? ((brk || []).length ? 'st_on_break' : a.mode === 'home' ? 'st_home' : 'st_office') : (todayK === 'rest' || todayK === 'hol') ? 'st_rest' : 'st_none';
   const hr = Number(new Date().toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Dubai' }));
   const greet = t(hr < 12 ? 'gm' : hr < 17 ? 'ga' : 'ge'), first = A.lang === 'ar' ? ((p.full_name_ar || '').split(' ')[0] || p.first_name_en) : p.first_name_en;
   const pct = Math.min(1, workedMin / target), R = 54, C = 2 * Math.PI * R;
@@ -80,7 +82,7 @@ views.myHome = async m => {
   const lastPay = (pay || []).filter(x => x.run).sort((x, y) => (y.run.month || '').localeCompare(x.run.month || ''))[0];
   const myCos = (p.employments || []).map(e => e.company_id);
   const news = (ann || []).filter(x => !x.company_id || myCos.includes(x.company_id));
-  const cta = status === 'st_none' ? ['checkInNow', 'pri'] : status === 'st_office' || status === 'st_home' ? ['checkOutNow', ''] : ['viewDay', 'ghostL'];
+  const cta = status === 'st_none' ? ['checkInNow', 'pri'] : ['st_office', 'st_home', 'st_on_break'].includes(status) ? ['checkOutNow', ''] : ['viewDay', 'ghostL'];
   const dateTxt = new Date().toLocaleDateString(A.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Dubai' });
   const job = L(emp.job_title_ar, emp.job_title_en) || '';
 
@@ -105,7 +107,8 @@ views.myHome = async m => {
   <div class="tiles">
     <a class="tile" href="#myLeave"><span>${esc(t('annualBal'))}</span><b class="n">${annual ? Number(annual.balance).toLocaleString('en-US', { maximumFractionDigits: 1 }) : '—'}</b><small>${esc(t('days'))}</small></a>
     <a class="tile" href="#myAttendance"><span>${esc(t('homeWeek'))}</span><b class="n">${homeUsed}<em>/${homeMax}</em></b><div class="mini"><i style="width:${Math.min(100, homeMax ? homeUsed / homeMax * 100 : 0)}%"></i></div></a>
-    <a class="tile" href="#myPay"><span>${esc(t('lastNet'))}</span><b class="n">${lastPay ? money(lastPay.net) : '—'}</b><small>${lastPay ? esc(t('aed')) + ' · ' + esc(A.monthName ? A.monthName(lastPay.run.month) : lastPay.run.month) : ''}</small></a>
+    ${A.payrollOn ? `<a class="tile" href="#myPay"><span>${esc(t('lastNet'))}</span><b class="n">${lastPay ? money(lastPay.net) : '—'}</b><small>${lastPay ? esc(t('aed')) + ' · ' + esc(A.monthName ? A.monthName(lastPay.run.month) : lastPay.run.month) : ''}</small></a>`
+      : (() => { const my = (sc || []).find(x => x.person_id === me); return `<a class="tile" href="#myAttendance"><span>${esc(t('myScore'))}</span><b class="n">${my ? my.score : '—'}<em>/100</em></b><div class="mini"><i style="width:${my ? my.score : 0}%"></i></div></a>`; })()}
   </div>
 
   <h2 class="mh2">${esc(t('quick'))}</h2>
