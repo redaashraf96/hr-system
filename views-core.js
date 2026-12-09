@@ -217,7 +217,9 @@ views.config = async m => {
     leaveTypes: () => { body.innerHTML = table([{ h: t('name'), f: l => esc(L(l.name_ar, l.name_en)) }, { h: t('days'), r: 1, f: l => l.annual_days }, { h: 'Accrual', f: l => esc(l.accrual) }, { h: t('paid'), f: l => l.paid ? '✓' : '✗' }], S.leaveTypes) + `<p class="mut small">${A.lang === 'ar' ? 'تُستحق الإجازة السنوية شهريًا (2.5 يوم شهريًا حتى 30 يومًا). والمرضية وفق القانون: 15 يومًا بأجر كامل، ثم 30 يومًا بنصف الأجر.' : 'Annual accrues monthly (2.5 days/month up to 30). Sick per law: 15 full-pay days, then 30 half-pay.'}</p>`; },
   };
   T.staffWeekends = () => A.cfgWeekends(body).catch(fail); T.whatsapp = () => A.cfgWhatsApp(body).catch(fail); T.violationRules = () => A.cfgRules(body).catch(fail); T.checklists = () => A.cfgChecklists(body).catch(fail);
-  tabs($('#cfgTabs'), ['schedule', 'staffWeekends', 'shifts', 'holidays', 'leaveTypes', 'violationRules', 'checklists', 'whatsapp'], 'schedule', k => T[k]()); T.schedule();
+  T.features = () => A.cfgFeatures(body).catch(fail); T.appearance = () => A.cfgAppearance(body);
+  const first = A.cfgTab || 'features'; A.cfgTab = null;
+  tabs($('#cfgTabs'), ['features', 'appearance', 'schedule', 'staffWeekends', 'shifts', 'holidays', 'leaveTypes', 'violationRules', 'checklists', 'whatsapp'], first, k => T[k]()); T[first]();
 };
 A.D.paid = ['مدفوعة', 'Paid'];
 

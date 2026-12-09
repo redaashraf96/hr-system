@@ -75,6 +75,8 @@ const safe = pr => Promise.resolve(pr).then(x => x, () => []);
    ===================================================================== */
 const KINDS = ['leave', 'permission', 'wfh', 'overtime', 'correction', 'shift', 'loan', 'claim', 'petty'];
 const KIND_ICON = { leave: 'plane', permission: 'door', wfh: 'house', overtime: 'clockPlus', correction: 'fix', shift: 'shuffle', loan: 'coin', claim: 'rec', petty: 'wallet' };
+const KFEAT = { leave: 'leave', permission: 'permissions', wfh: 'wfh', overtime: 'overtime', shift: 'assignments', loan: 'loans', claim: 'expenses', petty: 'pettyCash', letter: 'letters', task: 'tasks' };
+const kOn = k => A.feat(KFEAT[k]);
 const isOpen = s => ['pending', 'requested', 'manager_approved'].includes(s);
 let rqKind = 'all', rqSt = 'pending', rqSearch = '', rqSel = null;
 
@@ -105,7 +107,7 @@ async function loadRequests() {
   cl.forEach(r => out.push({ kind: 'claim', r, date: r.spend_date, detail: `<b class="n">${money(r.amount)}</b> ${esc(t('aed'))} · ${esc(t(r.category))}`, can: r.status === 'pending' && isHR(r.company_id),
     act: async (id, ok) => q(sb.from('expense_claims').update({ status: ok ? 'approved' : 'rejected', decided_by: S.user.id, decided_at: new Date().toISOString() }).eq('id', id)) }));
   pe.forEach(r => out.push({ kind: 'petty', r: { ...r, person_id: r.fund?.person_id, company_id: r.fund?.company_id }, date: r.spend_date, detail: `<b class="n">${money(r.amount)}</b> ${esc(t('aed'))} · ${esc(t(r.category))}`, can: r.status === 'pending' && isHR(r.fund?.company_id), act: rpc('decide_petty') }));
-  return out.filter(x => x.r.person_id && inFilter(x.r.company_id));
+  return out.filter(x => x.r.person_id && inFilter(x.r.company_id) && kOn(x.kind));
 }
 
 const rqCard = x => { const r = x.r, pid = r.person_id; return `<article class="rq${rqSel && rqSel.has(x.kind + ':' + r.id) ? ' sel' : ''}" data-k="${x.kind}:${r.id}">
@@ -174,7 +176,7 @@ A.newRequest = async () => {
   const items = [['leave', 'plane', () => goQA('#myLeave', '#newML')], ['permission', 'door', () => goQA('#myAttendance', '#pmBtn')], ['wfh', 'house', () => goQA('#myAttendance', '#reqWf')],
     ['overtime', 'clockPlus', () => goQA('#myAttendance', '#otBtn')], ['correction', 'fix', () => A.correctionForm()], ['shift', 'shuffle', () => A.shiftForm()],
     ['loan', 'coin', () => goQA('#myRequests', '#nLn')], ['claim', 'rec', () => goQA('#myRequests', '#nEx')], ['letter', 'mail', () => goQA('#myRequests', '#nLt')],
-    ...(hasFund ? [['petty', 'wallet', () => A.pettyForm()]] : []), ['task', 'kanban', () => A.taskForm()]];
+    ...(hasFund ? [['petty', 'wallet', () => A.pettyForm()]] : []), ['task', 'kanban', () => A.taskForm()]].filter(x => kOn(x[0]));
   const f = modal(t('newRequest'), `<p class="mut">${esc(t('chooseRequest'))}</p><div class="nrGrid">${items.map(([k, i]) => `<button type="button" class="nrItem" data-nr="${k}"><span class="k-${k}">${ico(i, 22)}</span>${esc(t('k_' + k))}</button>`).join('')}</div>`, null);
   $$('[data-nr]', f).forEach(b => b.onclick = () => { f.close(); items.find(x => x[0] === b.dataset.nr)[2](); });
 };
@@ -375,7 +377,7 @@ views.dashboard = async m => {
   <a class="bigTile" href="#liveBoard"><span>${esc(t('employeesNow'))}</span><b class="n">${lb.length}</b><span class="sI">${ico('users', 28)}</span><span class="pillW">${esc(t('showAll'))}</span></a>
   <div class="sGrid">${statTile('#liveBoard', t('onTime'), onTime, 'check', 'ok')}${statTile('#liveBoard', t('lateNow'), late, 'hourglass', 'red')}${statTile('#liveBoard', t('notSigned'), C(['missing']), 'absent', 'amb')}${statTile('#liveBoard', t('remoteNow'), lb.filter(r => r.state === 'at_home').length, 'wifi', 'blue')}${statTile('#liveBoard', t('onLeaveNow'), C(['on_leave']), 'plane', 'yel')}${statTile('#liveBoard', t('dayOffNow'), C(['day_off']), 'cal', 'gray')}</div>
   <div class="mHead"><h2>${esc(t('pendingReqs'))}</h2><a class="btn link small" href="#requests">${esc(t('showAll'))}</a></div>
-  <div class="rGrid">${[['permission', cn.perm], ['leave', cn.leave], ['correction', cn.corr], ['overtime', cn.ot], ['wfh', cn.wfh], ['shift', cn.shc], ...(anyHR() ? [['claim', cn.exp], ['loan', cn.loan], ['petty', cn.pet]] : [])].map(([k, n]) => `<a class="rTile" href="#requests" data-rk="${k}"><span class="rqI k-${k}">${ico(KIND_ICON[k], 16)}</span><span>${esc(t('k_' + k))}</span><b class="n">${n || 0}</b><em>${esc(t('seeMore'))} ›</em></a>`).join('')}</div></section>`;
+  <div class="rGrid">${[['permission', cn.perm], ['leave', cn.leave], ['correction', cn.corr], ['overtime', cn.ot], ['wfh', cn.wfh], ['shift', cn.shc], ...(anyHR() ? [['claim', cn.exp], ['loan', cn.loan], ['petty', cn.pet]] : [])].filter(([k]) => kOn(k)).map(([k, n]) => `<a class="rTile" href="#requests" data-rk="${k}"><span class="rqI k-${k}">${ico(KIND_ICON[k], 16)}</span><span>${esc(t('k_' + k))}</span><b class="n">${n || 0}</b><em>${esc(t('seeMore'))} ›</em></a>`).join('')}</div></section>`;
   const top = $('.top', m); top ? top.insertAdjacentHTML('afterend', html) : m.insertAdjacentHTML('afterbegin', html);
   $$('[data-rk]', m).forEach(a => a.onclick = () => { rqKind = a.dataset.rk; rqSt = 'pending'; });
 };
@@ -400,8 +402,8 @@ views.myHome = async m => {
       ${tile('#myAttendance', s.late_min ?? '—', A.lang === 'ar' ? ' د' : ' min', t('lateMin'), 'hourglass', 'amb')}
       ${tile('#myAttendance', hmTxt(s.ot_min), '', t('otAccepted'), 'bolt', 'ok')}
       ${tile('#myAttendance', hmTxt(s.break_min), '', t('breakTime'), 'clockPlus', 'yel')}
-      ${tile('#tasks', s.open_tasks ?? 0, '', t('openTasks'), 'kanban', 'vio')}
-      ${Number(s.petty_balance) > 0 ? tile('#myPetty', money(s.petty_balance), ' ' + t('aed'), t('pettyBal'), 'wallet', 'gray') : ''}
+      ${A.feat('tasks') ? tile('#tasks', s.open_tasks ?? 0, '', t('openTasks'), 'kanban', 'vio') : ''}
+      ${Number(s.petty_balance) > 0 && A.feat('pettyCash') ? tile('#myPetty', money(s.petty_balance), ' ' + t('aed'), t('pettyBal'), 'wallet', 'gray') : ''}
     </div></section>`;
   const hero = $('.hero', m); hero ? hero.insertAdjacentHTML('afterend', html) : m.insertAdjacentHTML('afterbegin', html);
 };
@@ -430,13 +432,13 @@ function tick() { const d = new Date(); const a = $('#tbDate'), b = $('#tbTime')
 function mobileNav() {
   const n = $('#mNav'); if (!n || n.hidden) return;
   const staff = isStaff();
-  const tabs = staff ? [['dashboard', 'home', 'dashboard'], ['requests', 'inbox', 'requests'], null, ['tasks', 'kanban', 'tasks'], ['more', 'grid']]
+  const tabs = staff ? [['dashboard', 'home', 'dashboard'], A.feat('requests') ? ['requests', 'inbox', 'requests'] : ['liveBoard', 'pin', 'liveBoard'], null, A.feat('tasks') ? ['tasks', 'kanban', 'tasks'] : ['employees', 'users', 'employees'], ['more', 'grid']]
                      : [['myHome', 'spark', 'tb_myHome'], ['myRequests', 'inbox', 'tb_myRequests'], null, ['myAttendance', 'clock', 'tb_myAttendance'], ['more', 'grid']];
-  const sig = (staff ? 's' : 'e') + A.lang;
+  const sig = (staff ? 's' : 'e') + A.lang + A.feat('requests') + A.feat('tasks');
   if (n.dataset.maw !== sig) {
     n.innerHTML = tabs.map(x => !x ? `<button type="button" class="fab" id="mFab" aria-label="${esc(t('newRequest'))}">${ico('plus', 26)}</button>`
       : x[0] === 'more' ? `<a href="#" data-more>${ico(x[1])}<span>${esc(t('more'))}</span></a>` : `<a href="#${x[0]}" data-m="${x[0]}">${ico(x[1])}<span>${esc(t(x[2]))}</span></a>`).join('');
-    n.dataset.maw = sig; $('#mFab').onclick = () => S.me?.person_id ? A.newRequest() : A.taskForm();
+    n.dataset.maw = sig; $('#mFab').onclick = () => S.me?.person_id ? A.newRequest() : A.feat('tasks') ? A.taskForm() : null;
   }
   const v = (location.hash.slice(1) || '').split('-')[0]; $$('#mNav [data-m]').forEach(a => a.classList.toggle('on', a.dataset.m === v));
 }

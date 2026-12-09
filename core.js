@@ -4,7 +4,13 @@ const SB_URL = 'https://ozzztcfgrmcgnogudocc.supabase.co';
 const SB_KEY = 'sb_publishable_cbUJSlEEqbRGIIWtYGkBXA_jlsN1VEu';
 const BUCKET = 'hr-documents';
 const AUTH_TYPE = (location.hash.match(/[#&]type=(invite|recovery|signup|magiclink)/) || [])[1] || '';
-const PAYROLL_ON = false;   // payroll screens hidden for now — set to true to bring them back
+/* feature switches: stored in app_settings('features'); anything not listed is on, payroll starts off */
+const FDEF = { payroll: false };
+let FEAT = {};
+const FEAT_OF = { calendar: 'leave', leaveRequests: 'leave', myLeave: 'leave', wfhRequests: 'wfh', exceptions: 'attendance', attendance: 'attendance', adjustments: 'payroll', transactions: 'payroll', myPay: 'payroll',
+  myPetty: 'pettyCash', myTickets: 'helpdesk', myTraining: 'training', mySurveys: 'surveys', myRequests: 'myRequests' };
+const feat = k => !k || (FEAT[k] ?? FDEF[k] ?? true);
+const featOfView = v => FEAT_OF[v] || v;
 const sb = supabase.createClient(SB_URL, SB_KEY);
 
 /* ---------- i18n: key -> [ar, en] ---------- */
@@ -160,16 +166,16 @@ const NAV = [
   ['g_company', [['companies', 'doc', anyHR], ['announcements', 'mega', () => true], ['assets', 'box', anyHR]]],
   ['g_leave', [['leaveRequests', 'plane', isStaff, 'leave'], ['calendar', 'cal', isStaff]]],
   ['g_att', [['liveBoard', 'pin', isStaff], ['wfhRequests', 'house', isStaff, 'wfh'], ['shifts', 'grid', anyHR], ['assignments', 'route', isStaff], ['permissions', 'door', isStaff, 'perm'], ['overtime', 'clockPlus', isStaff, 'ot'], ['dailyReports', 'note', isStaff], ['weeklyScore', 'chart', isStaff], ['attendance', 'clock', isStaff], ['exceptions', 'swap', anyHR, 'exc']]],
-  ['g_pay', [['payroll', 'table', () => PAYROLL_ON && anyHR()], ['adjustments', 'pm', () => PAYROLL_ON && anyHR()], ['loans', 'coin', anyHR, 'loan'], ['expenses', 'rec', anyHR, 'exp'], ['pettyCash', 'wallet', anyHR, 'pet'], ['companyExpenses', 'building', anyHR], ['transactions', 'bank', () => PAYROLL_ON && anyHR()]]],
+  ['g_pay', [['payroll', 'table', () => feat('payroll') && anyHR()], ['adjustments', 'pm', () => feat('payroll') && anyHR()], ['loans', 'coin', anyHR, 'loan'], ['expenses', 'rec', anyHR, 'exp'], ['pettyCash', 'wallet', anyHR, 'pet'], ['companyExpenses', 'building', anyHR], ['transactions', 'bank', () => feat('payroll') && anyHR()]]],
   ['g_perf', [['goals', 'target', isStaff]]],
   ['g_people', [['employees', 'users', isStaff], ['discipline', 'gavel', anyHR, 'disc'], ['onboarding', 'check', isStaff], ['helpdesk', 'inbox', anyHR, 'tick'], ['recruitment', 'target', anyHR], ['training', 'cap', anyHR], ['surveys', 'spark', anyHR], ['orgChart', 'tree', isStaff], ['letters', 'mail', anyHR, 'letter']]],
   ['g_settings', [['config', 'gear', anyHR], ['roles', 'shield', isSuper]]],
-  ['g_me', [['myHome', 'spark', () => !!S.me?.person_id], ['myProfile', 'user', () => !!S.me?.person_id], ['myLeave', 'plane', () => !!S.me?.person_id], ['myAttendance', 'clock', () => !!S.me?.person_id], ['myPay', 'wallet', () => PAYROLL_ON && !!S.me?.person_id], ['myRequests', 'inbox', () => !!S.me?.person_id], ['myPetty', 'wallet', () => !!S.me?.person_id && !!S.hasPetty], ['myTickets', 'mail', () => !!S.me?.person_id], ['myTraining', 'cap', () => !!S.me?.person_id], ['mySurveys', 'spark', () => !!S.me?.person_id], ['security', 'lock', () => true]]],
+  ['g_me', [['myHome', 'spark', () => !!S.me?.person_id], ['myProfile', 'user', () => !!S.me?.person_id], ['myLeave', 'plane', () => !!S.me?.person_id], ['myAttendance', 'clock', () => !!S.me?.person_id], ['myPay', 'wallet', () => feat('payroll') && !!S.me?.person_id], ['myRequests', 'inbox', () => !!S.me?.person_id], ['myPetty', 'wallet', () => !!S.me?.person_id && !!S.hasPetty], ['myTickets', 'mail', () => !!S.me?.person_id], ['myTraining', 'cap', () => !!S.me?.person_id], ['mySurveys', 'spark', () => !!S.me?.person_id], ['security', 'lock', () => true], ['appearance', 'sun', () => true]]],
 ];
 const counts = {};
 function drawNav() {
   const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
-  $('#nav').innerHTML = NAV.map(([g, items]) => { const vis = items.filter(i => i[2]()); if (!vis.length) return ''; return `${g ? `<div class="grp">${esc(t(g))}</div>` : ''}${vis.map(([k, ic, , c]) => `<a href="#${k}" data-nav="${k}">${ico(ic)}<span>${esc(t(k))}</span>${c && counts[c] ? `<span class="cnt">${counts[c]}</span>` : ''}</a>`).join('')}`; }).join('');
+  $('#nav').innerHTML = NAV.map(([g, items]) => { const vis = items.filter(i => i[2]() && feat(featOfView(i[0]))); if (!vis.length) return ''; return `${g ? `<div class="grp">${esc(t(g))}</div>` : ''}${vis.map(([k, ic, , c]) => `<a href="#${k}" data-nav="${k}" title="${esc(t(k))}">${ico(ic)}<span>${esc(t(k))}</span>${c && counts[c] ? `<span class="cnt">${counts[c]}</span>` : ''}</a>`).join('')}`; }).join('');
   markNav();
 }
 function markNav() { const v = (location.hash.slice(1) || '').split(/[-/]/)[0] || 'dashboard'; $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === v || (v === 'person' && a.dataset.nav === 'employees'))); }
@@ -222,6 +228,7 @@ document.addEventListener('click', e => {
 });
 async function loadBase() {
   S.me = await q(sb.rpc('whoami'));
+  try { const r = await sb.rpc('app_features'); if (!r.error) FEAT = r.data || {}; } catch (e) {}
   const [cos, dts, lts, ppl] = await Promise.all([
     q(sb.from('companies').select('*').order('code')), q(sb.from('document_types').select('*').order('sort_order')),
     q(sb.from('leave_types').select('*').order('sort_order')),
@@ -269,6 +276,7 @@ async function route() {
   if (!v) v = S.me.person_id && (!isStaff() || matchMedia('(max-width:760px)').matches) ? 'myHome' : isStaff() ? 'dashboard' : 'announcements';
   const m = $('#main'); m.innerHTML = '<div class="loading"><div class="spin"></div></div>'; window.scrollTo(0, 0);
   const fn = views[v];
+  if (fn && !feat(featOfView(v))) { m.innerHTML = `<div class="empty">${esc(t('featureOff'))}${isSuper() ? ` <a href="#config">${esc(t('config'))}</a>` : ''}</div>`; return; }
   if (!fn) { m.innerHTML = `<div class="empty">${t('noAccess')}</div>`; return; }
   try { await fn(m, arg); } catch (e) { fail(e); m.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; }
 }
@@ -296,5 +304,5 @@ function table(cols, rows, o = {}) {
 const deviceId = () => { try { let d = localStorage.getItem('hr_device'); if (!d) { d = 'dv-' + crypto.randomUUID(); localStorage.setItem('hr_device', d); } return d; } catch (e) { return null; } };
 return { sb, BUCKET, S, D, ERR, deviceId, t, L, esc, $, $$, q, toast, fail, errMsg, pad, ymd, today, parseD, addDays, daysLeft, monthStart, money, fmtD, fmtT, monthName, lvl, daysTxt, pill, opt, downloadText, csvRow, parseCSV,
   pname, pn, personById, cname, cn, coById, isSuper, isHR, anyHR, hrCos, isMgr, isStaff, initials, dtName, ltName, inFilter, filterCos, fields, readForm, modal, confirmBox, uploadFile, openFile, personOpts, coOpts,
-  views, route, reload, start, show, drawDocs, I, drawNav, setPassword, counts, payrollOn: PAYROLL_ON, tabs, seg, table, refreshCounts, get lang() { return lang; } };
+  views, route, reload, start, show, drawDocs, I, drawNav, setPassword, counts, get payrollOn() { return feat('payroll'); }, feat, featOfView, setFeatures: f => { FEAT = f || {}; }, tabs, seg, table, refreshCounts, get lang() { return lang; } };
 })();
