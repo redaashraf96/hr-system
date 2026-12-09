@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HR System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=8">
-<link rel="stylesheet" href="mobile.css?v=8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Amiri:ital@0;1&display=swap">
+<link rel="stylesheet" href="app.css?v=9">
+<link rel="stylesheet" href="mobile.css?v=9">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#12161c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,27 +17,32 @@
 <body>
 <div id="boot" class="boot"><div class="spin"></div></div>
 
-<section id="loginView" class="login" hidden>
-  <div class="side">
-    <div class="logo"><span class="mark">HR</span><span data-t="appName">نظام الموارد البشرية</span></div>
-    <div>
-      <h1 data-t="loginTitle">كل موظفيك في الشركات الثلاث، في ملف واحد.</h1>
-      <p data-t="loginLead">ملفات الموظفين، الإجازات، الحضور، الرواتب وملف WPS، وتنبيهات انتهاء المستندات.</p>
-    </div>
-    <ul class="cos">
-      <li><b>Dopamine Travels</b><span>DOP</span></li>
-      <li><b>Golden Eagle Travel</b><span>GET</span></li>
-      <li><b>Bravo Travel</b><span>BRV</span></li>
-    </ul>
+<section id="loginView" class="login lux" hidden>
+  <canvas id="lxCanvas" aria-hidden="true"></canvas>
+  <div class="lxArt">
+    <div class="lxBrand"><span class="lxMark">HR</span><span class="lxRule"></span><span class="lxName" data-t="appName">نظام الموارد البشرية</span></div>
+    <figure class="lxQuote" aria-live="polite"><blockquote id="lxQ"></blockquote><figcaption id="lxQn" class="n"></figcaption></figure>
+    <p class="lxCos">DOPAMINE <i>·</i> GOLDEN EAGLE <i>·</i> BRAVO</p>
   </div>
-  <form id="loginForm" class="loginForm" autocomplete="on">
-    <h2 data-t="signIn">تسجيل الدخول</h2>
-    <label class="fld"><span data-t="email">البريد الإلكتروني</span><input id="loginEmail" type="email" required autocomplete="username" dir="ltr"></label>
-    <label class="fld"><span data-t="password">كلمة المرور</span><input id="loginPass" type="password" required autocomplete="current-password" dir="ltr"></label>
-    <button class="btn pri big" type="submit" data-t="signIn">تسجيل الدخول</button>
-    <button class="btn link" type="button" id="forgotBtn" data-t="forgot">نسيت كلمة المرور؟</button>
-    <p class="mut small" id="loginMsg" role="status"></p>
-    <button class="btn link small" type="button" data-lang>English</button>
+  <form id="loginForm" class="loginForm lxForm" autocomplete="on">
+    <div id="lxStep1">
+      <p class="lxEyebrow" data-t="welcomeBack">مرحبًا بعودتك</p>
+      <h2 data-t="signIn">تسجيل الدخول</h2>
+      <label class="fld lxFld"><span data-t="email">البريد الإلكتروني</span><input id="loginEmail" type="email" required autocomplete="username" dir="ltr"></label>
+      <label class="fld lxFld"><span data-t="password">كلمة المرور</span><input id="loginPass" type="password" required autocomplete="current-password" dir="ltr"></label>
+      <button class="btn lxBtn" type="submit" data-t="signIn">تسجيل الدخول</button>
+      <button class="btn link lxLink" type="button" id="forgotBtn" data-t="forgot">نسيت كلمة المرور؟</button>
+    </div>
+    <div id="lxStep2" hidden>
+      <p class="lxEyebrow" data-t="twoStep">التحقق بخطوتين</p>
+      <h2 data-t="enterCode">أدخل رمز التحقق</h2>
+      <p class="lxHint" data-t="enterCodeHint">افتح تطبيق المصادقة على هاتفك واكتب الرمز المكوّن من 6 أرقام.</p>
+      <label class="fld lxFld"><span data-t="code">الرمز</span><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" class="lxCode"></label>
+      <button class="btn lxBtn" type="button" id="mfaGo" data-t="verify">تحقق</button>
+      <button class="btn link lxLink" type="button" id="mfaBack" data-t="useOther">تسجيل الدخول بحساب آخر</button>
+    </div>
+    <p class="lxMsg" id="loginMsg" role="status"></p>
+    <button class="btn link lxLink small" type="button" data-lang>English</button>
   </form>
 </section>
 
@@ -62,18 +67,19 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="core.js?v=8"></script>
-<script src="views-core.js?v=8"></script>
-<script src="views-time.js?v=8"></script>
-<script src="views-pay.js?v=8"></script>
-<script src="views-self.js?v=8"></script>
-<script src="views-hybrid.js?v=8"></script>
-<script src="views-weekend.js?v=8"></script>
-<script src="views-ops.js?v=8"></script>
-<script src="mobile.js?v=8"></script>
-<script src="views-plus.js?v=8"></script>
-<script src="views-plus2.js?v=8"></script>
-<script src="views-plus3.js?v=8"></script>
+<script src="core.js?v=9"></script>
+<script src="views-core.js?v=9"></script>
+<script src="views-time.js?v=9"></script>
+<script src="views-pay.js?v=9"></script>
+<script src="views-self.js?v=9"></script>
+<script src="views-hybrid.js?v=9"></script>
+<script src="views-weekend.js?v=9"></script>
+<script src="views-ops.js?v=9"></script>
+<script src="mobile.js?v=9"></script>
+<script src="views-plus.js?v=9"></script>
+<script src="views-plus2.js?v=9"></script>
+<script src="views-plus3.js?v=9"></script>
+<script src="login.js?v=9"></script>
 <script>App.start(); if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

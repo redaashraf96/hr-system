@@ -144,6 +144,7 @@ const coOpts = (list = hrCos()) => list.map(c => [c.id, cname(c)]);
 
 /* ---------- nav ---------- */
 const I = {
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   cap: '<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>', tree: '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-3h14v3"/>',
   check: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
   clockPlus: '<circle cx="11" cy="13" r="8"/><path d="M11 9v4l2 2M19 2v4M17 4h4"/>', gavel: '<path d="m14 13-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10"/><path d="m16 16 6-6M8 8l6-6M9 7l8 8M21 11l-8-8"/>', qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
@@ -163,7 +164,7 @@ const NAV = [
   ['g_perf', [['goals', 'target', isStaff]]],
   ['g_people', [['employees', 'users', isStaff], ['discipline', 'gavel', anyHR, 'disc'], ['onboarding', 'check', isStaff], ['helpdesk', 'inbox', anyHR, 'tick'], ['recruitment', 'target', anyHR], ['training', 'cap', anyHR], ['surveys', 'spark', anyHR], ['orgChart', 'tree', isStaff], ['letters', 'mail', anyHR, 'letter']]],
   ['g_settings', [['config', 'gear', anyHR], ['roles', 'shield', isSuper]]],
-  ['g_me', [['myHome', 'spark', () => !!S.me?.person_id], ['myProfile', 'user', () => !!S.me?.person_id], ['myLeave', 'plane', () => !!S.me?.person_id], ['myAttendance', 'clock', () => !!S.me?.person_id], ['myPay', 'wallet', () => PAYROLL_ON && !!S.me?.person_id], ['myRequests', 'inbox', () => !!S.me?.person_id], ['myTickets', 'mail', () => !!S.me?.person_id], ['myTraining', 'cap', () => !!S.me?.person_id], ['mySurveys', 'spark', () => !!S.me?.person_id]]],
+  ['g_me', [['myHome', 'spark', () => !!S.me?.person_id], ['myProfile', 'user', () => !!S.me?.person_id], ['myLeave', 'plane', () => !!S.me?.person_id], ['myAttendance', 'clock', () => !!S.me?.person_id], ['myPay', 'wallet', () => PAYROLL_ON && !!S.me?.person_id], ['myRequests', 'inbox', () => !!S.me?.person_id], ['myTickets', 'mail', () => !!S.me?.person_id], ['myTraining', 'cap', () => !!S.me?.person_id], ['mySurveys', 'spark', () => !!S.me?.person_id], ['security', 'lock', () => true]]],
 ];
 const counts = {};
 function drawNav() {
@@ -231,6 +232,7 @@ async function start() {
   applyLang();
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { show('login'); return; }
+  if (window.App.mfaGate && await window.App.mfaGate()) { show('login'); return; }
   S.user = session.user;
   try { await loadBase(); } catch (e) { fail(e); show('login'); return; }
   try { S.filter = localStorage.getItem('hr_co') || ''; } catch (x) {}
@@ -288,5 +290,5 @@ function table(cols, rows, o = {}) {
 const deviceId = () => { try { let d = localStorage.getItem('hr_device'); if (!d) { d = 'dv-' + crypto.randomUUID(); localStorage.setItem('hr_device', d); } return d; } catch (e) { return null; } };
 return { sb, BUCKET, S, D, ERR, deviceId, t, L, esc, $, $$, q, toast, fail, errMsg, pad, ymd, today, parseD, addDays, daysLeft, monthStart, money, fmtD, fmtT, monthName, lvl, daysTxt, pill, opt, downloadText, csvRow, parseCSV,
   pname, pn, personById, cname, cn, coById, isSuper, isHR, anyHR, hrCos, isMgr, isStaff, initials, dtName, ltName, inFilter, filterCos, fields, readForm, modal, confirmBox, uploadFile, openFile, personOpts, coOpts,
-  views, route, reload, start, drawDocs, I, drawNav, setPassword, counts, payrollOn: PAYROLL_ON, tabs, seg, table, refreshCounts, get lang() { return lang; } };
+  views, route, reload, start, show, drawDocs, I, drawNav, setPassword, counts, payrollOn: PAYROLL_ON, tabs, seg, table, refreshCounts, get lang() { return lang; } };
 })();
