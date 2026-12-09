@@ -146,7 +146,7 @@ begin
   end loop;
   for i in 1..jsonb_array_length(emp) loop
     e := emp -> (i - 1);
-    mgr := case when (e->>9)::int = -1 then coalesce(v_owner, ids[1]) when (e->>9)::int = 0 then null else ids[(e->>9)::int] end;
+    mgr := case when (e->>9)::int = -1 then ids[1] when (e->>9)::int = 0 then null else ids[(e->>9)::int] end;
     insert into public.employments (person_id, company_id, employee_code, department_id, office_id, job_title_en, job_title_ar, manager_person_id, hire_date, is_sponsor, status)
     values (ids[i], v_co, 'DEMO-' || lpad(i::text, 3, '0'), (dep ->> (e->>5))::uuid, case when e->>8 = 'b' then v_b else v_d end, e->>6, e->>7, mgr,
             (case i when 6 then (v_today + 6) - interval '3 years' when 12 then v_today - interval '1 year' else make_date(2019 + i % 7, 1 + (i * 3) % 12, 1 + (i * 7) % 27) end)::date, true,
