@@ -67,7 +67,9 @@ begin
         raise exception 'NOT_ALLOWED';
       end if;
     end if;
-    new.company_id := old.company_id; new.created_by := old.created_by; new.creator_person_id := old.creator_person_id;
+    new.company_id := old.company_id; new.created_by := old.created_by;
+    -- keep the creator, except when the database clears it because that person was deleted
+    if new.creator_person_id is not null then new.creator_person_id := old.creator_person_id; end if;
     new.updated_at := now();
     if new.status = 'done' and old.status <> 'done' then new.completed_at := now(); end if;
     if new.status <> 'done' then new.completed_at := null; end if;

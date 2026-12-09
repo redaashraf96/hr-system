@@ -26,6 +26,10 @@ Object.assign(A.D, {
   d_assets: ['العُهد والأجهزة المسلّمة للموظفين.', 'Assets handed to employees.'], d_announcements: ['الإعلانات الداخلية.', 'Internal announcements.'], d_analytics: ['تحليلات الحضور والموظفين.', 'Attendance and people analytics.'],
   themeMode: ['الوضع', 'Mode'], th_light: ['فاتح', 'Light'], th_dark: ['ليلي', 'Night'], th_auto: ['حسب الجهاز', 'Match device'],
   sidebar: ['القائمة الجانبية', 'Side menu'], sb_wide: ['موسّعة', 'Expanded'], sb_mini: ['مصغّرة (أيقونات فقط)', 'Collapsed (icons only)'], apHint: ['هذه الإعدادات خاصة بك وتُحفظ على هذا الجهاز.', 'These settings are personal and saved on this device.'],
+  demoData: ['بيانات تجريبية', 'Demo data'], demoHint: ['شركة "شركة تجريبية" فيها 20 موظفًا وهميًا مع حضور شهر كامل وطلبات ومهام وتقييمات، لتجربة النظام أو عرضه. لا تختلط بشركاتك الحقيقية وتُحذف بضغطة.', 'A "Demo Company" with 20 fictional employees, a month of attendance, requests, tasks and reviews — to try or present the system. Kept apart from your real companies and removed in one click.'],
+  demoOn: ['البيانات التجريبية موجودة', 'Demo data is loaded'], demoOff: ['لا توجد بيانات تجريبية', 'No demo data'], demoCreate: ['إنشاء البيانات التجريبية', 'Create demo data'], demoRecreate: ['إعادة إنشائها (تحديث اليوم)', 'Recreate (refresh today)'],
+  demoDelete: ['حذف البيانات التجريبية', 'Delete demo data'], demoDeleteQ: ['سيتم حذف الشركة التجريبية وكل موظفيها وبياناتها نهائيًا. شركاتك الحقيقية لن تتأثر.', 'The demo company, its employees and all its data will be permanently deleted. Your real companies are not affected.'],
+  demoDone: ['تم', 'Done'],
   collapse: ['تصغير القائمة', 'Collapse menu'], expand: ['توسيع القائمة', 'Expand menu'], nightMode: ['الوضع الليلي', 'Night mode'],
 });
 
@@ -66,8 +70,14 @@ const CAT = [
 A.cfgFeatures = async body => {
   const r = await sb.rpc('app_features'); if (!r.error) A.setFeatures(r.data || {});
   const can = A.isSuper();
-  body.innerHTML = `<p class="mut">${esc(t('featHint'))}</p>${can ? '' : `<div class="offNote">${esc(t('featOnlySuper'))}</div>`}` + CAT.map(([g, items]) => `<section class="card fGroup"><h2>${esc(t(g))}</h2><div class="fList">${items.map(([k, i, lab]) => { const on = A.feat(k);
+  const demo = S.companies.find(c => c.code === 'DEMO');
+  const demoCard = can ? `<section class="card fGroup demoCard"><h2>${esc(t('demoData'))} <span class="pill ${demo ? 'ok' : ''}">${esc(t(demo ? 'demoOn' : 'demoOff'))}</span></h2><p class="mut small">${esc(t('demoHint'))}</p>
+    <div class="list"><button class="btn ${demo ? '' : 'pri'}" type="button" id="dmMake">${esc(t(demo ? 'demoRecreate' : 'demoCreate'))}</button>${demo ? `<button class="btn danger" type="button" id="dmDel">${esc(t('demoDelete'))}</button>` : ''}</div></section>` : '';
+  body.innerHTML = `<p class="mut">${esc(t('featHint'))}</p>${can ? '' : `<div class="offNote">${esc(t('featOnlySuper'))}</div>`}` + demoCard + CAT.map(([g, items]) => `<section class="card fGroup"><h2>${esc(t(g))}</h2><div class="fList">${items.map(([k, i, lab]) => { const on = A.feat(k);
     return `<label class="fItem${on ? '' : ' off'}" data-fk="${k}"><span class="rqI">${ico(i, 18)}</span><div><b>${esc(t(lab || k))}</b><small>${esc(t('d_' + k))}</small></div><button type="button" class="sw" role="switch" aria-checked="${on}" aria-label="${esc(t(lab || k))}"${can ? '' : ' disabled'}></button></label>`; }).join('')}</div></section>`).join('');
+  const busy = async (b, fn) => { b.disabled = true; const old = b.textContent; b.textContent = '…'; try { await fn(); toast(t('demoDone')); setTimeout(() => location.reload(), 700); } catch (e) { fail(e); b.disabled = false; b.textContent = old; } };
+  const mk = $('#dmMake', body); if (mk) mk.onclick = () => busy(mk, () => q(sb.rpc('seed_demo_data')));
+  const dl = $('#dmDel', body); if (dl) dl.onclick = async () => { if (!await A.confirmBox(t('demoDeleteQ'), t('demoDelete'))) return; busy(dl, () => q(sb.rpc('delete_demo_data'))); };
   $$('.fItem', body).forEach(it => { const sw = $('.sw', it); sw.onclick = async e => { e.preventDefault(); if (!can) return; const on = sw.getAttribute('aria-checked') !== 'true'; sw.disabled = true;
     try { const v = await q(sb.rpc('set_feature', { p_key: it.dataset.fk, p_on: on })); A.setFeatures(v); sw.setAttribute('aria-checked', on); it.classList.toggle('off', !on); A.drawNav(); const n = $('#mNav'); if (n) n.dataset.maw = ''; toast(t('featSaved')); } catch (er) { fail(er); } finally { sw.disabled = false; } }; });
 };
