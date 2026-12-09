@@ -144,6 +144,9 @@ const coOpts = (list = hrCos()) => list.map(c => [c.id, cname(c)]);
 
 /* ---------- nav ---------- */
 const I = {
+  cap: '<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>', tree: '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-3h14v3"/>',
+  check: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+  clockPlus: '<circle cx="11" cy="13" r="8"/><path d="M11 9v4l2 2M19 2v4M17 4h4"/>', gavel: '<path d="m14 13-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10"/><path d="m16 16 6-6M8 8l6-6M9 7l8 8M21 11l-8-8"/>', qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
   door: '<path d="M4 21h16"/><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><circle cx="14.5" cy="12" r="1"/>', note: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>', coffee: '<path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3"/>', upload: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
   spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
 home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>', mega: '<path d="M3 11v2l13 5V6z"/><path d="M16 9a3 3 0 0 1 0 6"/>', box: '<path d="M3 7 12 3l9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>',
@@ -152,15 +155,15 @@ table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h1
 target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', users: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', shield: '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', house: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>', wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h2M3 10h18"/>', inbox: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
 };
 const NAV = [
-  ['', [['dashboard', 'home', isStaff]]],
+  ['', [['dashboard', 'home', isStaff], ['analytics', 'chart', anyHR]]],
   ['g_company', [['companies', 'doc', anyHR], ['announcements', 'mega', () => true], ['assets', 'box', anyHR]]],
   ['g_leave', [['leaveRequests', 'plane', isStaff, 'leave'], ['calendar', 'cal', isStaff]]],
-  ['g_att', [['liveBoard', 'pin', isStaff], ['wfhRequests', 'house', isStaff, 'wfh'], ['shifts', 'grid', anyHR], ['permissions', 'door', isStaff, 'perm'], ['dailyReports', 'note', isStaff], ['weeklyScore', 'chart', isStaff], ['attendance', 'clock', isStaff], ['exceptions', 'swap', anyHR, 'exc']]],
+  ['g_att', [['liveBoard', 'pin', isStaff], ['wfhRequests', 'house', isStaff, 'wfh'], ['shifts', 'grid', anyHR], ['permissions', 'door', isStaff, 'perm'], ['overtime', 'clockPlus', isStaff, 'ot'], ['dailyReports', 'note', isStaff], ['weeklyScore', 'chart', isStaff], ['attendance', 'clock', isStaff], ['exceptions', 'swap', anyHR, 'exc']]],
   ['g_pay', [['payroll', 'table', () => PAYROLL_ON && anyHR()], ['adjustments', 'pm', () => PAYROLL_ON && anyHR()], ['loans', 'coin', anyHR, 'loan'], ['expenses', 'rec', anyHR, 'exp'], ['transactions', 'bank', () => PAYROLL_ON && anyHR()]]],
   ['g_perf', [['goals', 'target', isStaff]]],
-  ['g_people', [['employees', 'users', isStaff], ['letters', 'mail', anyHR, 'letter']]],
+  ['g_people', [['employees', 'users', isStaff], ['discipline', 'gavel', anyHR, 'disc'], ['onboarding', 'check', isStaff], ['helpdesk', 'inbox', anyHR, 'tick'], ['recruitment', 'target', anyHR], ['training', 'cap', anyHR], ['surveys', 'spark', anyHR], ['orgChart', 'tree', isStaff], ['letters', 'mail', anyHR, 'letter']]],
   ['g_settings', [['config', 'gear', anyHR], ['roles', 'shield', isSuper]]],
-  ['g_me', [['myHome', 'spark', () => !!S.me?.person_id], ['myProfile', 'user', () => !!S.me?.person_id], ['myLeave', 'plane', () => !!S.me?.person_id], ['myAttendance', 'clock', () => !!S.me?.person_id], ['myPay', 'wallet', () => PAYROLL_ON && !!S.me?.person_id], ['myRequests', 'inbox', () => !!S.me?.person_id]]],
+  ['g_me', [['myHome', 'spark', () => !!S.me?.person_id], ['myProfile', 'user', () => !!S.me?.person_id], ['myLeave', 'plane', () => !!S.me?.person_id], ['myAttendance', 'clock', () => !!S.me?.person_id], ['myPay', 'wallet', () => PAYROLL_ON && !!S.me?.person_id], ['myRequests', 'inbox', () => !!S.me?.person_id], ['myTickets', 'mail', () => !!S.me?.person_id], ['myTraining', 'cap', () => !!S.me?.person_id], ['mySurveys', 'spark', () => !!S.me?.person_id]]],
 ];
 const counts = {};
 function drawNav() {
@@ -172,15 +175,18 @@ function markNav() { const v = (location.hash.slice(1) || '').split(/[-/]/)[0] |
 async function refreshCounts() {
   if (!isStaff()) return;
   try {
-    const [lv, ex, ln, lt, ax, wf, pm] = await Promise.all([
+    const [lv, ex, ln, lt, ax, wf, pm, ot, dc, tk] = await Promise.all([
       sb.from('leave_requests').select('id', { count: 'exact', head: true }).in('status', anyHR() ? ['pending', 'manager_approved'] : ['pending']),
       sb.from('expense_claims').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       sb.from('loans').select('id', { count: 'exact', head: true }).eq('status', 'requested'),
       sb.from('letter_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       sb.from('attendance_exceptions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       sb.from('wfh_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      sb.from('permission_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending')]);
-    counts.leave = lv.count || 0; counts.exp = ex.count || 0; counts.loan = ln.count || 0; counts.letter = lt.count || 0; counts.exc = ax.count || 0; counts.wfh = wf.count || 0; counts.perm = pm.count || 0;
+      sb.from('permission_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      sb.from('overtime_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      sb.from('disciplinary_actions').select('id', { count: 'exact', head: true }).eq('status', 'draft'),
+      sb.from('tickets').select('id', { count: 'exact', head: true }).in('status', ['open', 'in_progress'])]);
+    counts.leave = lv.count || 0; counts.exp = ex.count || 0; counts.loan = ln.count || 0; counts.letter = lt.count || 0; counts.exc = ax.count || 0; counts.wfh = wf.count || 0; counts.perm = pm.count || 0; counts.ot = ot.count || 0; counts.disc = dc.count || 0; counts.tick = tk.count || 0;
     drawNav();
   } catch (e) { console.warn(e); }
 }
@@ -221,6 +227,7 @@ function drawCo() {
 }
 function show(v) { $('#boot').hidden = true; $('#loginView').hidden = v !== 'login'; $('#appView').hidden = v !== 'app'; }
 async function start() {
+  if (/^#kiosk-/.test(location.hash) && window.App.kiosk) { $('#boot').hidden = true; return window.App.kiosk(); }
   applyLang();
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { show('login'); return; }

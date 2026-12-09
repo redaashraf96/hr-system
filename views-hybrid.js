@@ -12,7 +12,7 @@ Object.assign(A.D, {
   installApp: ['ثبّت التطبيق على هاتفك', 'Install the app on your phone'], installHint: ['iPhone: زر المشاركة ← إضافة إلى الشاشة الرئيسية. Android: القائمة ⋮ ← تثبيت التطبيق.', 'iPhone: Share → Add to Home Screen. Android: menu ⋮ → Install app.'],
 });
 const flagTxt = f => f.startsWith('out_') ? `${t('f_' + f.slice(4))} (${t('f_out')})` : t('f_' + f);
-const BAD = ['outside_office', 'wrong_branch', 'home_unapproved', 'away_from_home', 'shared_device', 'device_changed', 'no_location'];
+const BAD = ['no_qr', 'outside_office', 'wrong_branch', 'home_unapproved', 'away_from_home', 'shared_device', 'device_changed', 'no_location'];
 const flagPills = fl => (fl || []).map(f => `<span class="pill ${BAD.includes(f.replace(/^out_/, '')) ? 'bad' : 'warn'}">${esc(flagTxt(f))}</span>`).join(' ');
 A.flagPills = flagPills;
 
