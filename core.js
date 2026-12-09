@@ -156,15 +156,15 @@ table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h1
 target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', users: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', shield: '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', house: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>', wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h2M3 10h18"/>', inbox: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
 };
 const NAV = [
-  ['', [['dashboard', 'home', isStaff], ['analytics', 'chart', anyHR]]],
+  ['', [['dashboard', 'home', isStaff], ['requests', 'inbox', isStaff, 'req'], ['tasks', 'kanban', () => isStaff() || !!S.me?.person_id], ['analytics', 'chart', anyHR]]],
   ['g_company', [['companies', 'doc', anyHR], ['announcements', 'mega', () => true], ['assets', 'box', anyHR]]],
   ['g_leave', [['leaveRequests', 'plane', isStaff, 'leave'], ['calendar', 'cal', isStaff]]],
-  ['g_att', [['liveBoard', 'pin', isStaff], ['wfhRequests', 'house', isStaff, 'wfh'], ['shifts', 'grid', anyHR], ['permissions', 'door', isStaff, 'perm'], ['overtime', 'clockPlus', isStaff, 'ot'], ['dailyReports', 'note', isStaff], ['weeklyScore', 'chart', isStaff], ['attendance', 'clock', isStaff], ['exceptions', 'swap', anyHR, 'exc']]],
-  ['g_pay', [['payroll', 'table', () => PAYROLL_ON && anyHR()], ['adjustments', 'pm', () => PAYROLL_ON && anyHR()], ['loans', 'coin', anyHR, 'loan'], ['expenses', 'rec', anyHR, 'exp'], ['transactions', 'bank', () => PAYROLL_ON && anyHR()]]],
+  ['g_att', [['liveBoard', 'pin', isStaff], ['wfhRequests', 'house', isStaff, 'wfh'], ['shifts', 'grid', anyHR], ['assignments', 'route', isStaff], ['permissions', 'door', isStaff, 'perm'], ['overtime', 'clockPlus', isStaff, 'ot'], ['dailyReports', 'note', isStaff], ['weeklyScore', 'chart', isStaff], ['attendance', 'clock', isStaff], ['exceptions', 'swap', anyHR, 'exc']]],
+  ['g_pay', [['payroll', 'table', () => PAYROLL_ON && anyHR()], ['adjustments', 'pm', () => PAYROLL_ON && anyHR()], ['loans', 'coin', anyHR, 'loan'], ['expenses', 'rec', anyHR, 'exp'], ['pettyCash', 'wallet', anyHR, 'pet'], ['companyExpenses', 'building', anyHR], ['transactions', 'bank', () => PAYROLL_ON && anyHR()]]],
   ['g_perf', [['goals', 'target', isStaff]]],
   ['g_people', [['employees', 'users', isStaff], ['discipline', 'gavel', anyHR, 'disc'], ['onboarding', 'check', isStaff], ['helpdesk', 'inbox', anyHR, 'tick'], ['recruitment', 'target', anyHR], ['training', 'cap', anyHR], ['surveys', 'spark', anyHR], ['orgChart', 'tree', isStaff], ['letters', 'mail', anyHR, 'letter']]],
   ['g_settings', [['config', 'gear', anyHR], ['roles', 'shield', isSuper]]],
-  ['g_me', [['myHome', 'spark', () => !!S.me?.person_id], ['myProfile', 'user', () => !!S.me?.person_id], ['myLeave', 'plane', () => !!S.me?.person_id], ['myAttendance', 'clock', () => !!S.me?.person_id], ['myPay', 'wallet', () => PAYROLL_ON && !!S.me?.person_id], ['myRequests', 'inbox', () => !!S.me?.person_id], ['myTickets', 'mail', () => !!S.me?.person_id], ['myTraining', 'cap', () => !!S.me?.person_id], ['mySurveys', 'spark', () => !!S.me?.person_id], ['security', 'lock', () => true]]],
+  ['g_me', [['myHome', 'spark', () => !!S.me?.person_id], ['myProfile', 'user', () => !!S.me?.person_id], ['myLeave', 'plane', () => !!S.me?.person_id], ['myAttendance', 'clock', () => !!S.me?.person_id], ['myPay', 'wallet', () => PAYROLL_ON && !!S.me?.person_id], ['myRequests', 'inbox', () => !!S.me?.person_id], ['myPetty', 'wallet', () => !!S.me?.person_id && !!S.hasPetty], ['myTickets', 'mail', () => !!S.me?.person_id], ['myTraining', 'cap', () => !!S.me?.person_id], ['mySurveys', 'spark', () => !!S.me?.person_id], ['security', 'lock', () => true]]],
 ];
 const counts = {};
 function drawNav() {
@@ -187,7 +187,13 @@ async function refreshCounts() {
       sb.from('overtime_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       sb.from('disciplinary_actions').select('id', { count: 'exact', head: true }).eq('status', 'draft'),
       sb.from('tickets').select('id', { count: 'exact', head: true }).in('status', ['open', 'in_progress'])]);
+    const [cr, sc, pe] = await Promise.all([
+      sb.from('attendance_corrections').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      sb.from('shift_change_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      sb.from('petty_entries').select('id', { count: 'exact', head: true }).eq('status', 'pending')]);
+    counts.corr = cr.count || 0; counts.shc = sc.count || 0; counts.pet = pe.count || 0;
     counts.leave = lv.count || 0; counts.exp = ex.count || 0; counts.loan = ln.count || 0; counts.letter = lt.count || 0; counts.exc = ax.count || 0; counts.wfh = wf.count || 0; counts.perm = pm.count || 0; counts.ot = ot.count || 0; counts.disc = dc.count || 0; counts.tick = tk.count || 0;
+    counts.req = counts.leave + counts.exp + counts.loan + counts.wfh + counts.perm + counts.ot + counts.corr + counts.shc + counts.pet;
     drawNav();
   } catch (e) { console.warn(e); }
 }

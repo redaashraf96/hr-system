@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HR System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Amiri:ital@0;1&display=swap">
-<link rel="stylesheet" href="app.css?v=9">
-<link rel="stylesheet" href="mobile.css?v=9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Amiri:ital@0;1&display=swap">
+<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="mobile.css?v=10">
+<link rel="stylesheet" href="theme.css?v=10">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#12161c">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HR">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -17,32 +18,46 @@
 <body>
 <div id="boot" class="boot"><div class="spin"></div></div>
 
-<section id="loginView" class="login lux" hidden>
-  <canvas id="lxCanvas" aria-hidden="true"></canvas>
-  <div class="lxArt">
-    <div class="lxBrand"><span class="lxMark">HR</span><span class="lxRule"></span><span class="lxName" data-t="appName">نظام الموارد البشرية</span></div>
-    <figure class="lxQuote" aria-live="polite"><blockquote id="lxQ"></blockquote><figcaption id="lxQn" class="n"></figcaption></figure>
-    <p class="lxCos">DOPAMINE <i>·</i> GOLDEN EAGLE <i>·</i> BRAVO</p>
+<section id="loginView" class="login tv" hidden>
+  <canvas id="tvCanvas" aria-hidden="true"></canvas>
+  <div class="tvArt">
+    <div class="tvBrand"><span class="mark">HR</span><div><b data-t="appName">نظام الموارد البشرية</b><small>DOPAMINE · GOLDEN EAGLE · BRAVO</small></div></div>
+    <div class="tvHead">
+      <p class="tvEy" data-t="tvEy">بوابة الموظفين</p>
+      <h1 data-t="tvH1">كل رحلة ناجحة تبدأ بفريق مستعد.</h1>
+      <p class="tvSub" data-t="tvSub"></p>
+    </div>
+    <figure class="tvQuote" aria-live="polite"><blockquote id="lxQ"></blockquote><figcaption id="lxQn" class="n"></figcaption></figure>
+    <div class="tvBoard" aria-hidden="true">
+      <div class="tvBH"><span data-t="tvDeps">المغادرون من دبي</span><i></i></div>
+      <div class="tvRow tvRH"><span data-t="tvTime">الوقت</span><span data-t="tvDest">الوجهة</span><span data-t="tvFlight">الرحلة</span><span data-t="tvStatus">الحالة</span></div>
+      <div id="tvRows"></div>
+    </div>
   </div>
-  <form id="loginForm" class="loginForm lxForm" autocomplete="on">
-    <div id="lxStep1">
-      <p class="lxEyebrow" data-t="welcomeBack">مرحبًا بعودتك</p>
-      <h2 data-t="signIn">تسجيل الدخول</h2>
-      <label class="fld lxFld"><span data-t="email">البريد الإلكتروني</span><input id="loginEmail" type="email" required autocomplete="username" dir="ltr"></label>
-      <label class="fld lxFld"><span data-t="password">كلمة المرور</span><input id="loginPass" type="password" required autocomplete="current-password" dir="ltr"></label>
-      <button class="btn lxBtn" type="submit" data-t="signIn">تسجيل الدخول</button>
-      <button class="btn link lxLink" type="button" id="forgotBtn" data-t="forgot">نسيت كلمة المرور؟</button>
+  <form id="loginForm" class="loginForm tvPass" autocomplete="on">
+    <div class="tvTop"><span data-t="tvPass">بطاقة صعود</span><span data-t="tvClass">درجة رجال الأعمال</span></div>
+    <div class="tvRoute" dir="ltr"><div><b>DXB</b><small data-t="tvFrom">دبي</small></div><div class="tvLine"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></div><div><b>HRS</b><small data-t="tvTo">مساحة العمل</small></div></div>
+    <div class="tvMeta"><div><small data-t="tvDate">التاريخ</small><b id="tvDate" class="n"></b></div><div><small data-t="tvGate">البوابة</small><b class="n">A7</b></div><div><small data-t="tvSeat">المقعد</small><b class="n">1A</b></div></div>
+    <div class="tvTear" aria-hidden="true"></div>
+    <div class="tvBody">
+      <div id="lxStep1">
+        <h2 data-t="welcomeBack">مرحبًا بعودتك</h2>
+        <label class="fld"><span data-t="email">البريد الإلكتروني</span><input id="loginEmail" type="email" required autocomplete="username" dir="ltr"></label>
+        <label class="fld"><span data-t="password">كلمة المرور</span><input id="loginPass" type="password" required autocomplete="current-password" dir="ltr"></label>
+        <button class="btn tvBtn" type="submit"><span data-t="tvBoardBtn">تسجيل الدخول</span><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></button>
+        <button class="btn link tvLink" type="button" id="forgotBtn" data-t="forgot">نسيت كلمة المرور؟</button>
+      </div>
+      <div id="lxStep2" hidden>
+        <p class="tvEy2" data-t="tvSecurity">نقطة التفتيش الأمني</p>
+        <h2 data-t="enterCode">أدخل رمز التحقق</h2>
+        <p class="tvHint" data-t="enterCodeHint">افتح تطبيق المصادقة على هاتفك واكتب الرمز المكوّن من 6 أرقام.</p>
+        <label class="fld"><span data-t="code">الرمز</span><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" class="tvCode"></label>
+        <button class="btn tvBtn" type="button" id="mfaGo" data-t="verify">تحقق</button>
+        <button class="btn link tvLink" type="button" id="mfaBack" data-t="useOther">تسجيل الدخول بحساب آخر</button>
+      </div>
+      <p class="tvMsg" id="loginMsg" role="status"></p>
     </div>
-    <div id="lxStep2" hidden>
-      <p class="lxEyebrow" data-t="twoStep">التحقق بخطوتين</p>
-      <h2 data-t="enterCode">أدخل رمز التحقق</h2>
-      <p class="lxHint" data-t="enterCodeHint">افتح تطبيق المصادقة على هاتفك واكتب الرمز المكوّن من 6 أرقام.</p>
-      <label class="fld lxFld"><span data-t="code">الرمز</span><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" class="lxCode"></label>
-      <button class="btn lxBtn" type="button" id="mfaGo" data-t="verify">تحقق</button>
-      <button class="btn link lxLink" type="button" id="mfaBack" data-t="useOther">تسجيل الدخول بحساب آخر</button>
-    </div>
-    <p class="lxMsg" id="loginMsg" role="status"></p>
-    <button class="btn link lxLink small" type="button" data-lang>English</button>
+    <div class="tvFoot"><span class="tvBar" aria-hidden="true"></span><button class="btn link tvLink small" type="button" data-lang>English</button></div>
   </form>
 </section>
 
@@ -67,19 +82,21 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="core.js?v=9"></script>
-<script src="views-core.js?v=9"></script>
-<script src="views-time.js?v=9"></script>
-<script src="views-pay.js?v=9"></script>
-<script src="views-self.js?v=9"></script>
-<script src="views-hybrid.js?v=9"></script>
-<script src="views-weekend.js?v=9"></script>
-<script src="views-ops.js?v=9"></script>
-<script src="mobile.js?v=9"></script>
-<script src="views-plus.js?v=9"></script>
-<script src="views-plus2.js?v=9"></script>
-<script src="views-plus3.js?v=9"></script>
-<script src="login.js?v=9"></script>
+<script src="core.js?v=10"></script>
+<script src="views-core.js?v=10"></script>
+<script src="views-time.js?v=10"></script>
+<script src="views-pay.js?v=10"></script>
+<script src="views-self.js?v=10"></script>
+<script src="views-hybrid.js?v=10"></script>
+<script src="views-weekend.js?v=10"></script>
+<script src="views-ops.js?v=10"></script>
+<script src="mobile.js?v=10"></script>
+<script src="views-plus.js?v=10"></script>
+<script src="views-plus2.js?v=10"></script>
+<script src="views-plus3.js?v=10"></script>
+<script src="views-maw.js?v=10"></script>
+<script src="login.js?v=10"></script>
+<script src="login-travel.js?v=10"></script>
 <script>App.start(); if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>
