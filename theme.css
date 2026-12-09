@@ -397,12 +397,12 @@ html[data-theme=dark] .hb i{background:rgb(26 155 239/.2)}
 .rpRes h2 .pill{margin-inline-start:8px}.rpRes h2 .btn{margin-inline-start:auto}
 .rpRes td{white-space:nowrap}
 .phGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
-.ph{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.phc{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
 .phImgs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;background:var(--soft)}
 .phImgs a{position:relative;display:block;aspect-ratio:3/4;background:var(--soft2)}
 .phImgs img{width:100%;height:100%;object-fit:cover;display:block}
 .phImgs span{position:absolute;inset-inline:6px;bottom:6px;background:rgb(0 0 0/.55);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;width:max-content}
-.ph footer{display:flex;align-items:center;gap:10px;padding:10px 12px}.ph footer > div{flex:1;display:flex;flex-direction:column;line-height:1.3}.ph footer a{color:var(--ink);font-weight:600;text-decoration:none}.ph footer small{color:var(--mut)}
+.phc footer{display:flex;align-items:center;gap:10px;padding:10px 12px}.phc footer > div{flex:1;display:flex;flex-direction:column;line-height:1.3}.phc footer a{color:var(--ink);font-weight:600;text-decoration:none}.phc footer small{color:var(--mut)}
 .stars5{display:inline-flex;gap:1px;color:#d1d5db;font-size:15px;line-height:1;vertical-align:middle}.stars5 i{font-style:normal}.stars5 i.on{color:#f59e0b}
 .rate{display:inline-flex!important;flex-direction:row!important;gap:2px;flex-wrap:nowrap}
 .rate label{display:inline-block!important;width:auto!important;min-height:0!important}
@@ -456,6 +456,24 @@ html[data-theme=dark] .celD,html[data-theme=dark] .k-visit{background:color-mix(
 html[data-theme=dark] .celCard{background:linear-gradient(135deg,rgb(245 67 106/.16),rgb(124 58 237/.16))}
 .celCard > span{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#ff7a59,#f5436a);color:#fff;flex:none}
 .celCard > div{flex:1;display:flex;flex-direction:column;line-height:1.35}.celCard small{color:var(--mut)}.celCard em{font-style:normal;font-size:12.5px;color:#db2777;font-weight:600;white-space:nowrap}
+
+/* ---------- tabs keep their size and scroll sideways; employee header ---------- */
+.tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;white-space:nowrap}
+.ph .av{background:linear-gradient(135deg,#22a5f5,#0b7fd9);color:#fff;border-radius:18px;box-shadow:0 8px 20px rgb(26 155 239/.28);font-family:Poppins}
+.ph h1{word-break:break-word}
+.ph .list .pill{white-space:nowrap}
+@media (max-width:760px){
+  body.mx[data-view=person] .top{flex-direction:column;align-items:stretch;gap:10px}
+  body.mx[data-view=person] .top > .btn.ghost{order:-1;align-self:flex-start;min-height:34px;padding:4px 10px;background:var(--card);box-shadow:var(--shadow)}
+  body.mx[data-view=person] .ph{flex-wrap:nowrap;align-items:flex-start;gap:12px;background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+  body.mx[data-view=person] .ph .av{width:56px;height:56px;font-size:19px;border-radius:16px}
+  body.mx[data-view=person] .ph h1{display:block;font-size:22px;line-height:1.25}
+  body.mx[data-view=person] .ph p{margin:2px 0 0;font-size:14px}
+  body.mx .tabs{width:auto;margin-inline:-16px;padding:2px 16px 6px}
+  body.mx .tabs button{min-height:38px;padding:6px 14px;font-size:14px}
+}
 
 /* ---------- travel sign-in ---------- */
 .login.tv{position:relative;isolation:isolate;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(20px,3.4vw,48px);color:#e8f2ff;overflow:hidden;
