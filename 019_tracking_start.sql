@@ -71,3 +71,14 @@ begin
 end $$;
 
 select 'ok' as result, public.get_tracking_start() as counting_from;
+
+-- the system administrator sees celebrations in every company
+do $$
+declare d text := pg_get_functiondef('public.celebrations(integer)'::regprocedure);
+begin
+  if position('is_super_admin' in d) = 0 then
+    d := replace(d, 'and e.company_id in (select company_id from mine) order by', 'and (e.company_id in (select company_id from mine) or public.is_super_admin()) order by');
+    if position('is_super_admin' in d) = 0 then raise exception 'PATCH_FAILED: celebrations'; end if;
+    execute d;
+  end if;
+end $$;
