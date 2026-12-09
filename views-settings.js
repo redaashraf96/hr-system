@@ -59,10 +59,10 @@ document.addEventListener('click', e => { if (e.target.closest('[data-lang]')) s
 /* ---------- feature switches ---------- */
 const CAT = [
   ['fg_req', [['requests', 'inbox'], ['leave', 'plane', 'f_leave'], ['letters', 'mail']]],
-  ['fg_att', [['liveBoard', 'pin'], ['wfh', 'house', 'f_wfh'], ['shifts', 'grid'], ['assignments', 'route'], ['permissions', 'door'], ['overtime', 'clockPlus'], ['dailyReports', 'note'], ['weeklyScore', 'chart'], ['attendance', 'clock']]],
+  ['fg_att', [['liveBoard', 'pin'], ['wfh', 'house', 'f_wfh'], ['shifts', 'grid'], ['assignments', 'route'], ['permissions', 'door'], ['overtime', 'clockPlus'], ['dailyReports', 'note'], ['weeklyScore', 'chart'], ['attendance', 'clock'], ['fieldVisits', 'compass'], ['attendancePhotos', 'camera']]],
   ['fg_money', [['payroll', 'table'], ['loans', 'coin'], ['expenses', 'rec'], ['pettyCash', 'wallet'], ['companyExpenses', 'building']]],
-  ['fg_people', [['tasks', 'kanban'], ['discipline', 'gavel'], ['onboarding', 'check'], ['helpdesk', 'inbox'], ['recruitment', 'target'], ['training', 'cap'], ['surveys', 'spark'], ['orgChart', 'tree'], ['goals', 'target']]],
-  ['fg_co', [['announcements', 'mega'], ['assets', 'box'], ['analytics', 'chart']]]];
+  ['fg_people', [['tasks', 'kanban'], ['discipline', 'gavel'], ['onboarding', 'check'], ['helpdesk', 'inbox'], ['recruitment', 'target'], ['training', 'cap'], ['surveys', 'spark'], ['orgChart', 'tree'], ['goals', 'target'], ['appraisals', 'award'], ['recognition', 'heart']]],
+  ['fg_co', [['announcements', 'mega'], ['notices', 'bellPlus'], ['assets', 'box'], ['analytics', 'chart'], ['reports', 'report']]]];
 A.cfgFeatures = async body => {
   const r = await sb.rpc('app_features'); if (!r.error) A.setFeatures(r.data || {});
   const can = A.isSuper();

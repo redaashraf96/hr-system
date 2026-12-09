@@ -75,7 +75,7 @@ const safe = pr => Promise.resolve(pr).then(x => x, () => []);
    ===================================================================== */
 const KINDS = ['leave', 'permission', 'wfh', 'overtime', 'correction', 'shift', 'loan', 'claim', 'petty'];
 const KIND_ICON = { leave: 'plane', permission: 'door', wfh: 'house', overtime: 'clockPlus', correction: 'fix', shift: 'shuffle', loan: 'coin', claim: 'rec', petty: 'wallet' };
-const KFEAT = { leave: 'leave', permission: 'permissions', wfh: 'wfh', overtime: 'overtime', shift: 'assignments', loan: 'loans', claim: 'expenses', petty: 'pettyCash', letter: 'letters', task: 'tasks' };
+const KFEAT = { leave: 'leave', permission: 'permissions', wfh: 'wfh', overtime: 'overtime', shift: 'assignments', loan: 'loans', claim: 'expenses', petty: 'pettyCash', letter: 'letters', task: 'tasks', visit: 'fieldVisits', kudos: 'recognition' };
 const kOn = k => A.feat(KFEAT[k]);
 const isOpen = s => ['pending', 'requested', 'manager_approved'].includes(s);
 let rqKind = 'all', rqSt = 'pending', rqSearch = '', rqSel = null;
@@ -176,7 +176,7 @@ A.newRequest = async () => {
   const items = [['leave', 'plane', () => goQA('#myLeave', '#newML')], ['permission', 'door', () => goQA('#myAttendance', '#pmBtn')], ['wfh', 'house', () => goQA('#myAttendance', '#reqWf')],
     ['overtime', 'clockPlus', () => goQA('#myAttendance', '#otBtn')], ['correction', 'fix', () => A.correctionForm()], ['shift', 'shuffle', () => A.shiftForm()],
     ['loan', 'coin', () => goQA('#myRequests', '#nLn')], ['claim', 'rec', () => goQA('#myRequests', '#nEx')], ['letter', 'mail', () => goQA('#myRequests', '#nLt')],
-    ...(hasFund ? [['petty', 'wallet', () => A.pettyForm()]] : []), ['task', 'kanban', () => A.taskForm()]].filter(x => kOn(x[0]));
+    ...(hasFund ? [['petty', 'wallet', () => A.pettyForm()]] : []), ['visit', 'compass', () => A.visitForm && A.visitForm()], ['kudos', 'heart', () => A.kudosForm && A.kudosForm()], ['task', 'kanban', () => A.taskForm()]].filter(x => kOn(x[0]));
   const f = modal(t('newRequest'), `<p class="mut">${esc(t('chooseRequest'))}</p><div class="nrGrid">${items.map(([k, i]) => `<button type="button" class="nrItem" data-nr="${k}"><span class="k-${k}">${ico(i, 22)}</span>${esc(t('k_' + k))}</button>`).join('')}</div>`, null);
   $$('[data-nr]', f).forEach(b => b.onclick = () => { f.close(); items.find(x => x[0] === b.dataset.nr)[2](); });
 };
