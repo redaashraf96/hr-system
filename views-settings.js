@@ -29,7 +29,8 @@ Object.assign(A.D, {
   demoData: ['بيانات تجريبية', 'Demo data'], demoHint: ['شركة "شركة تجريبية" فيها 20 موظفًا وهميًا مع حضور شهر كامل وطلبات ومهام وتقييمات، لتجربة النظام أو عرضه. لا تختلط بشركاتك الحقيقية وتُحذف بضغطة.', 'A "Demo Company" with 20 fictional employees, a month of attendance, requests, tasks and reviews — to try or present the system. Kept apart from your real companies and removed in one click.'],
   demoOn: ['البيانات التجريبية موجودة', 'Demo data is loaded'], demoOff: ['لا توجد بيانات تجريبية', 'No demo data'], demoCreate: ['إنشاء البيانات التجريبية', 'Create demo data'], demoRecreate: ['إعادة إنشائها (تحديث اليوم)', 'Recreate (refresh today)'],
   demoDelete: ['حذف البيانات التجريبية', 'Delete demo data'], demoDeleteQ: ['سيتم حذف الشركة التجريبية وكل موظفيها وبياناتها نهائيًا. شركاتك الحقيقية لن تتأثر.', 'The demo company, its employees and all its data will be permanently deleted. Your real companies are not affected.'],
-  demoDone: ['تم', 'Done'],
+  demoDone: ['تم', 'Done'], trackFrom: ['بداية احتساب الحضور', 'Count attendance from'],
+  trackHint: ['الأيام قبل هذا التاريخ لا تُحسب غيابًا ولا تأخيرًا ولا مخالفات، حتى لا يظهر الموظفون الجدد على النظام غائبين عن فترة قبل بدء استخدامه.', 'Days before this date never count as absence, lateness or violations, so people added to the system are not marked absent for the time before you started using it.'],
   collapse: ['تصغير القائمة', 'Collapse menu'], expand: ['توسيع القائمة', 'Expand menu'], nightMode: ['الوضع الليلي', 'Night mode'],
 });
 
@@ -73,9 +74,12 @@ A.cfgFeatures = async body => {
   const demo = S.companies.find(c => c.code === 'DEMO');
   const demoCard = can ? `<section class="card fGroup demoCard"><h2>${esc(t('demoData'))} <span class="pill ${demo ? 'ok' : ''}">${esc(t(demo ? 'demoOn' : 'demoOff'))}</span></h2><p class="mut small">${esc(t('demoHint'))}</p>
     <div class="list"><button class="btn ${demo ? '' : 'pri'}" type="button" id="dmMake">${esc(t(demo ? 'demoRecreate' : 'demoCreate'))}</button>${demo ? `<button class="btn danger" type="button" id="dmDel">${esc(t('demoDelete'))}</button>` : ''}</div></section>` : '';
-  body.innerHTML = `<p class="mut">${esc(t('featHint'))}</p>${can ? '' : `<div class="offNote">${esc(t('featOnlySuper'))}</div>`}` + demoCard + CAT.map(([g, items]) => `<section class="card fGroup"><h2>${esc(t(g))}</h2><div class="fList">${items.map(([k, i, lab]) => { const on = A.feat(k);
+  let tf = null; try { tf = (await sb.rpc('get_tracking_start')).data; } catch (e) {}
+  const trackCard = can ? `<section class="card fGroup"><h2>${esc(t('trackFrom'))}</h2><p class="mut small">${esc(t('trackHint'))}</p><div class="list"><input type="date" class="inp" id="tfD" value="${esc(tf || '')}"><button class="btn" type="button" id="tfS">${esc(t('save'))}</button></div></section>` : '';
+  body.innerHTML = `<p class="mut">${esc(t('featHint'))}</p>${can ? '' : `<div class="offNote">${esc(t('featOnlySuper'))}</div>`}` + trackCard + demoCard + CAT.map(([g, items]) => `<section class="card fGroup"><h2>${esc(t(g))}</h2><div class="fList">${items.map(([k, i, lab]) => { const on = A.feat(k);
     return `<label class="fItem${on ? '' : ' off'}" data-fk="${k}"><span class="rqI">${ico(i, 18)}</span><div><b>${esc(t(lab || k))}</b><small>${esc(t('d_' + k))}</small></div><button type="button" class="sw" role="switch" aria-checked="${on}" aria-label="${esc(t(lab || k))}"${can ? '' : ' disabled'}></button></label>`; }).join('')}</div></section>`).join('');
   const busy = async (b, fn) => { b.disabled = true; const old = b.textContent; b.textContent = '…'; try { await fn(); toast(t('demoDone')); setTimeout(() => location.reload(), 700); } catch (e) { fail(e); b.disabled = false; b.textContent = old; } };
+  const tfS = $('#tfS', body); if (tfS) tfS.onclick = async () => { try { await q(sb.rpc('set_tracking_start', { p_day: $('#tfD', body).value })); toast(t('featSaved')); } catch (e) { fail(e); } };
   const mk = $('#dmMake', body); if (mk) mk.onclick = () => busy(mk, () => q(sb.rpc('seed_demo_data')));
   const dl = $('#dmDel', body); if (dl) dl.onclick = async () => { if (!await A.confirmBox(t('demoDeleteQ'), t('demoDelete'))) return; busy(dl, () => q(sb.rpc('delete_demo_data'))); };
   $$('.fItem', body).forEach(it => { const sw = $('.sw', it); sw.onclick = async e => { e.preventDefault(); if (!can) return; const on = sw.getAttribute('aria-checked') !== 'true'; sw.disabled = true;
