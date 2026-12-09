@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HR System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@500;700;800&display=swap">
+<style>
+/* VOICE work tool for HR teams of 3 travel companies, calm and exact
+   IDEA a personnel file cabinet: each employee is a file card, each document a dated slip
+   PICTURE the expiry board: every document that is about to lapse, as a row with a days-left bar
+   COLOUR white ground, ink #101418, warm yellow #ffd84a only behind the key figure, slate for structure, red for expired
+   TYPE Manrope for figures + IBM Plex Sans Arabic for text (covers Latin too)
+   LAYOUT side rail + work area on laptop; on phone a top bar with a menu row, everything stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6670,#9aa6b2);--line:light-dark(#e3e7eb,#262d35);--panel:light-dark(#f6f7f9,#161c23);--slate:light-dark(#2d3a46,#c9d3dc);--key:#ffd84a;--keyink:#101418;--red:light-dark(#c8102e,#ff6b7d);--amb:light-dark(#b25e00,#ffb35c);--ok:light-dark(#1f7a4d,#5fd49a);--acc:light-dark(#1d4ed8,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic","Manrope",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;letter-spacing:-.01em;margin:0}
+.num{font-family:"Manrope","IBM Plex Sans Arabic",sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.login{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.login .side{background:var(--slate);color:var(--bg);padding:clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.login .side h1{font-size:clamp(32px,4vw,48px)}
+.login .side p{max-width:34ch;opacity:.85}
+.cards{display:flex;flex-direction:column;gap:10px;max-width:360px}
+.cards div{background:color-mix(in srgb,var(--bg) 10%,transparent);border:1px solid color-mix(in srgb,var(--bg) 25%,transparent);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px}
+.login form{padding:clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:460px;width:100%;margin-inline:auto}
+@media(max-width:760px){.login{grid-template-columns:1fr}.login .side{min-height:auto}.cards{display:none}}
+</style>
+<section id="loginView" class="login" hidden>
+  <div class="side">
+    <div>
+      <h1 data-t="appName">نظام الموارد البشرية</h1>
+      <p data-t="loginLead">ملفات الموظفين، المستندات وتنبيهات الانتهاء للشركات الثلاث في مكان واحد.</p>
+    </div>
+    <div class="cards">
+      <div><span>Dopamine Travels</span><span class="num">DOP</span></div>
+      <div><span>Golden Eagle Travel</span><span class="num">GET</span></div>
+      <div><span>Bravo Travel</span><span class="num">BRV</span></div>
+    </div>
+  </div>
+  <form id="loginForm" autocomplete="on">
+    <h2 data-t="signIn">تسجيل الدخول</h2>
+    <label class="fld"><span data-t="email">البريد الإلكتروني</span><input id="loginEmail" type="email" required autocomplete="username" dir="ltr"></label>
+    <label class="fld"><span data-t="password">كلمة المرور</span><input id="loginPass" type="password" required autocomplete="current-password" dir="ltr"></label>
+    <button class="btn pri" type="submit" data-t="signIn">تسجيل الدخول</button>
+    <button class="btn ghost" type="button" id="forgotBtn" data-t="forgot">نسيت كلمة المرور؟</button>
+    <p class="mut small" id="loginMsg"></p>
+    <button class="btn ghost small" type="button" data-lang>English</button>
+  </form>
+</section>
+
+<style>
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+.rail{background:var(--panel);border-inline-end:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.rail .brand{font-weight:700;font-size:19px;padding:6px 10px 14px}
+.rail a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:inherit;text-decoration:none;min-height:44px}
+.rail a:hover{background:var(--line)}
+.rail a.on{background:var(--ink);color:var(--bg)}
+.rail .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.rail svg{width:18px;height:18px;flex:none}
+.main{padding:clamp(18px,3vw,40px) max(3vw,16px);max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 20px;margin-bottom:22px}
+.top h1{font-size:clamp(28px,3.2vw,40px)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:860px){.app{grid-template-columns:1fr}.rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:4px;border-inline-end:0;border-bottom:1px solid var(--line)}.rail .brand{padding:6px 8px;width:100%}.rail a{padding:8px 10px;font-size:15px}.rail .foot{margin:0;flex-direction:row;flex-wrap:wrap;width:100%;align-items:center}}
+</style>
+<div id="appView" class="app" hidden>
+  <nav class="rail" id="rail">
+    <div class="brand" data-t="appName">نظام الموارد البشرية</div>
+    <a href="#dashboard" data-nav="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span data-t="dashboard">الرئيسية</span></a>
+    <a href="#employees" data-nav="employees" data-need="staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/></svg><span data-t="employees">الموظفون</span></a>
+    <a href="#companies" data-nav="companies" data-need="hr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg><span data-t="companies">الشركات</span></a>
+    <a href="#roles" data-nav="roles" data-need="super"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><span data-t="roles">الصلاحيات</span></a>
+    <a href="#me" data-nav="me" data-need="person"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span data-t="myProfile">ملفي</span></a>
+    <div class="foot">
+      <span class="mut" id="whoEmail" dir="ltr"></span>
+      <button class="btn ghost small" type="button" data-lang>English</button>
+      <button class="btn ghost small" type="button" id="logoutBtn" data-t="logout">تسجيل الخروج</button>
+    </div>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<style>
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
+.fld input,.fld select,.fld textarea{font-size:16px;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+.fld textarea{min-height:80px}
+.fld input:focus,.fld select:focus,.fld textarea:focus,.btn:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);min-height:44px}
+.chk input{width:20px;height:20px;min-height:0}
+.req::after{content:" *";color:var(--red)}
+.btn{border:1px solid var(--ink);background:var(--bg);border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--panel)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.pri:hover{opacity:.9}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.mut{color:var(--mut)}.small{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h2{font-size:20px;margin-bottom:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;color:var(--mut);font-size:13px}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--panel)}
+.tag{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;white-space:nowrap;margin:2px}
+.tag.sp{border-color:var(--ink);font-weight:600}
+.lv-expired{color:var(--red)}.lv-critical{color:var(--red)}.lv-warning{color:var(--amb)}.lv-notice{color:var(--mut)}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin:18px 0}
+.tabs button{border:0;background:none;padding:10px 14px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent;font-weight:600;color:var(--mut)}
+.tabs button.on{color:var(--ink);border-color:var(--ink)}
+.toast{position:fixed;inset-inline:16px;bottom:16px;margin-inline:auto;max-width:520px;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;z-index:50;box-shadow:0 6px 24px rgb(0 0 0/.2)}
+.toast.err{background:var(--red);color:#fff}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:40}
+.modal .box{background:var(--bg);border-radius:14px;width:min(760px,100%);max-height:calc(100% - 32px);overflow:auto;padding:22px}
+.modal h2{font-size:22px;margin-bottom:16px}
+.modal .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:18px;position:sticky;bottom:-22px;background:var(--bg);padding-block:12px}
+.sec{margin-top:6px;font-size:13px;font-weight:700;color:var(--slate);grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+.loading{padding:40px;text-align:center;color:var(--mut)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 2px}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:18px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(30px,3.4vw,40px);line-height:1.05}
+.kpi.key{background:var(--key);color:var(--keyink);border-color:var(--key)}
+.kpi.key .mut{color:#3a3a2a}
+.dash{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.dash{grid-template-columns:1fr}}
+.board .r{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 72px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.board .r:last-child{border-bottom:0}
+.board .who{display:flex;flex-direction:column}
+.board .who small{color:var(--mut)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:currentColor;border-radius:6px}
+.board .d{text-align:end;font-weight:700;white-space:nowrap}
+.headcount .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.av{width:64px;height:64px;border-radius:14px;background:var(--slate);color:var(--bg);display:grid;place-items:center;font-size:24px;font-weight:700;flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 18px}
+.dl div{border-bottom:1px solid var(--line);padding-bottom:6px}
+.dl dt{font-size:13px;color:var(--mut)}.dl dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.emp{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.emp .h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.co{border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.co .h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.list{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+</style>
+
+<div id="boot" class="loading">…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL='https://ozzztcfgrmcgnogudocc.supabase.co';
+const SB_KEY='sb_publishable_cbUJSlEEqbRGIIWtYGkBXA_jlsN1VEu';
+const BUCKET='hr-documents';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+
+/* ---------- i18n ---------- */
+const T={ar:{appName:'نظام الموارد البشرية',loginLead:'ملفات الموظفين، المستندات وتنبيهات الانتهاء للشركات الثلاث في مكان واحد.',signIn:'تسجيل الدخول',email:'البريد الإلكتروني',password:'كلمة المرور',forgot:'نسيت كلمة المرور؟',resetSent:'أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.',enterEmail:'اكتب بريدك أولًا.',dashboard:'الرئيسية',employees:'الموظفون',companies:'الشركات',roles:'الصلاحيات',myProfile:'ملفي',logout:'تسجيل الخروج',
+allCompanies:'كل الشركات',headcount:'عدد الموظفين',expired:'مستندات منتهية',critical:'تنتهي خلال 30 يوم',incomplete:'ملفات غير مكتملة',expBoard:'مستندات تنتهي خلال 90 يومًا',noExp:'لا توجد مستندات تنتهي خلال 90 يومًا.',days:'يوم',expiredAgo:'منتهي',byCompany:'الموظفون حسب الشركة',allocIssues:'توزيع تكلفة غير مكتمل',allocNone:'كل الموظفين المشتركين موزعون 100%.',lowest:'أقل الملفات اكتمالًا',
+search:'بحث بالاسم أو الهوية أو الكود',addEmployee:'موظف جديد',addShared:'إضافة موظف موجود لشركة',name:'الاسم',code:'الكود',company:'الشركة',jobTitle:'المسمى',completion:'الاكتمال',status:'الحالة',noEmployees:'لا يوجد موظفون بعد. ابدأ بإضافة أول موظف.',
+personal:'البيانات الشخصية',employment:'التوظيف',documents:'المستندات',dependents:'التابعون',edit:'تعديل',save:'حفظ',cancel:'إلغاء',delete:'حذف',add:'إضافة',view:'عرض',close:'إغلاق',confirmDelete:'هل أنت متأكد من الحذف؟ لا يمكن التراجع.',saved:'تم الحفظ',deleted:'تم الحذف',
+first_name_en:'الاسم الأول (إنجليزي)',last_name_en:'اسم العائلة (إنجليزي)',full_name_ar:'الاسم الكامل (عربي)',preferred_name:'الاسم المفضل',date_of_birth:'تاريخ الميلاد',gender:'الجنس',male:'ذكر',female:'أنثى',nationality:'الجنسية (رمز من حرفين مثل EG)',marital_status:'الحالة الاجتماعية',single:'أعزب',married:'متزوج',divorced:'مطلق',widowed:'أرمل',mobile:'الموبايل',personal_email:'البريد الشخصي',work_email:'بريد العمل (يربط حساب الدخول)',emirates_id_no:'رقم الهوية الإماراتية',passport_no:'رقم الجواز',home_address:'العنوان',emergency_name:'جهة اتصال الطوارئ',emergency_relation:'صلة القرابة',emergency_phone:'هاتف الطوارئ',
+company_id:'الشركة',employee_code:'كود الموظف',department_id:'القسم',office_id:'المكتب / الفرع',job_title_en:'المسمى (إنجليزي)',job_title_ar:'المسمى (عربي)',manager_person_id:'المدير المباشر',kind:'نوع التوظيف',full_time:'دوام كامل',part_time:'دوام جزئي',temporary:'مؤقت',freelance:'عمل حر',contract_type:'نوع العقد',limited:'محدد المدة',unlimited:'غير محدد المدة',hire_date:'تاريخ التعيين',probation_end_date:'نهاية فترة التجربة',contract_end_date:'نهاية العقد',is_sponsor:'الشركة الكفيلة (الإقامة + WPS)',cost_allocation_pct:'نسبة تحمل التكلفة %',mohre_person_no:'الرقم الشخصي في الوزارة',labour_card_no:'رقم بطاقة العمل',active:'على رأس العمل',on_notice:'فترة إنذار',terminated:'منتهي الخدمة',end_date:'تاريخ انتهاء الخدمة',end_reason:'سبب انتهاء الخدمة',sponsor:'كفيل',
+type_code:'نوع المستند',doc_number:'رقم المستند',issue_date:'تاريخ الإصدار',expiry_date:'تاريخ الانتهاء',issuing_country:'بلد الإصدار',notes:'ملاحظات',file:'الملف (PDF أو صورة، حتى 10MB)',noDocs:'لا توجد مستندات.',missingDocs:'مستندات مطلوبة ناقصة',missingFields:'بيانات ناقصة',
+full_name:'الاسم',relation:'الصلة',spouse:'زوج/زوجة',child:'ابن/ابنة',parent:'والد/والدة',other:'أخرى',noDeps:'لا يوجد تابعون.',
+addEmployment:'إضافة توظيف في شركة أخرى',noEmployment:'لا يوجد توظيف.',sharedHint:'للموظف الذي له ملف بالفعل في شركة أخرى: اكتب رقم هويته وسنضيفه لشركتك بدون تكرار ملفه.',
+companyInfo:'بيانات الشركة',name_en:'الاسم (إنجليزي)',name_ar:'الاسم (عربي)',emirate:'الإمارة',trade_license_no:'رقم الرخصة التجارية',trade_license_expiry:'انتهاء الرخصة',mohre_establishment_no:'رقم المنشأة في الوزارة',establishment_card_no:'رقم بطاقة المنشأة',establishment_card_expiry:'انتهاء بطاقة المنشأة',departments:'الأقسام',offices:'المكاتب والفروع',companyDocs:'مستندات الشركة',newDept:'اسم القسم',newOffice:'اسم المكتب',
+roleList:'المستخدمون وصلاحياتهم',role:'الصلاحية',super_admin:'مدير النظام',hr:'موارد بشرية',grant:'منح صلاحية',roleHint:'أنشئ حساب الدخول أولًا من Supabase ← Authentication ← Users، ثم امنحه الصلاحية هنا.',
+myContact:'بيانات التواصل الخاصة بي',noProfile:'حسابك غير مربوط بملف موظف بعد. اطلب من الموارد البشرية إضافة بريد عملك في ملفك.',welcome:'أهلًا',noAccess:'ليس لديك صلاحيات بعد. تواصل مع مدير النظام.',
+err:{NOT_ALLOWED:'ليست لديك صلاحية لهذا الإجراء.',ALLOCATION_OVER_100:'مجموع نسب التكلفة لهذا الموظف سيتجاوز 100%.',employments_one_sponsor:'هذا الموظف له شركة كفيلة بالفعل. شركة واحدة فقط يمكن أن تكون الكفيلة.',PERSON_NOT_FOUND:'لا يوجد موظف بهذا الرقم.',USER_NOT_FOUND:'لا يوجد حساب دخول بهذا البريد. أنشئه أولًا من Supabase.',people_emirates_id_no_key:'رقم الهوية مسجل لموظف آخر. استخدم "إضافة موظف موجود لشركة".',people_work_email_key:'بريد العمل مسجل لموظف آخر.',employments_person_id_company_id_key:'هذا الموظف موجود بالفعل في هذه الشركة.',employments_company_id_employee_code_key:'كود الموظف مستخدم في هذه الشركة.',MANAGER_NOT_IN_COMPANY:'المدير المختار لا يعمل في هذه الشركة.',user_roles_unique:'هذه الصلاحية ممنوحة بالفعل.','Invalid login credentials':'البريد أو كلمة المرور غير صحيحة.'}},
+en:{appName:'HR System',loginLead:'Employee files, documents and expiry alerts for all three companies in one place.',signIn:'Sign in',email:'Email',password:'Password',forgot:'Forgot password?',resetSent:'We sent a password reset link to your email.',enterEmail:'Type your email first.',dashboard:'Dashboard',employees:'Employees',companies:'Companies',roles:'Roles',myProfile:'My profile',logout:'Sign out',
+allCompanies:'All companies',headcount:'Headcount',expired:'Expired documents',critical:'Expiring in 30 days',incomplete:'Incomplete profiles',expBoard:'Documents expiring within 90 days',noExp:'No documents expire within 90 days.',days:'days',expiredAgo:'expired',byCompany:'Headcount by company',allocIssues:'Incomplete cost allocation',allocNone:'All shared employees are allocated 100%.',lowest:'Least complete profiles',
+search:'Search by name, ID or code',addEmployee:'New employee',addShared:'Add existing person to a company',name:'Name',code:'Code',company:'Company',jobTitle:'Job title',completion:'Complete',status:'Status',noEmployees:'No employees yet. Start by adding the first one.',
+personal:'Personal',employment:'Employment',documents:'Documents',dependents:'Dependents',edit:'Edit',save:'Save',cancel:'Cancel',delete:'Delete',add:'Add',view:'View',close:'Close',confirmDelete:'Are you sure? This cannot be undone.',saved:'Saved',deleted:'Deleted',
+first_name_en:'First name',last_name_en:'Last name',full_name_ar:'Full name (Arabic)',preferred_name:'Preferred name',date_of_birth:'Date of birth',gender:'Gender',male:'Male',female:'Female',nationality:'Nationality (2-letter code, e.g. EG)',marital_status:'Marital status',single:'Single',married:'Married',divorced:'Divorced',widowed:'Widowed',mobile:'Mobile',personal_email:'Personal email',work_email:'Work email (links the login)',emirates_id_no:'Emirates ID number',passport_no:'Passport number',home_address:'Home address',emergency_name:'Emergency contact',emergency_relation:'Relation',emergency_phone:'Emergency phone',
+company_id:'Company',employee_code:'Employee code',department_id:'Department',office_id:'Office / branch',job_title_en:'Job title (English)',job_title_ar:'Job title (Arabic)',manager_person_id:'Direct manager',kind:'Employment type',full_time:'Full time',part_time:'Part time',temporary:'Temporary',freelance:'Freelance',contract_type:'Contract type',limited:'Limited',unlimited:'Unlimited',hire_date:'Hire date',probation_end_date:'Probation ends',contract_end_date:'Contract ends',is_sponsor:'Sponsoring company (visa + WPS)',cost_allocation_pct:'Cost allocation %',mohre_person_no:'MOHRE person number',labour_card_no:'Labour card number',active:'Active',on_notice:'On notice',terminated:'Terminated',end_date:'End date',end_reason:'End reason',sponsor:'Sponsor',
+type_code:'Document type',doc_number:'Document number',issue_date:'Issue date',expiry_date:'Expiry date',issuing_country:'Issuing country',notes:'Notes',file:'File (PDF or image, up to 10MB)',noDocs:'No documents.',missingDocs:'Missing required documents',missingFields:'Missing details',
+full_name:'Name',relation:'Relation',spouse:'Spouse',child:'Child',parent:'Parent',other:'Other',noDeps:'No dependents.',
+addEmployment:'Add employment in another company',noEmployment:'No employment.',sharedHint:'For a person who already has a file in another company: type their Emirates ID and we add them to your company without duplicating the file.',
+companyInfo:'Company details',name_en:'Name (English)',name_ar:'Name (Arabic)',emirate:'Emirate',trade_license_no:'Trade license number',trade_license_expiry:'Trade license expiry',mohre_establishment_no:'MOHRE establishment number',establishment_card_no:'Establishment card number',establishment_card_expiry:'Establishment card expiry',departments:'Departments',offices:'Offices and branches',companyDocs:'Company documents',newDept:'Department name',newOffice:'Office name',
+roleList:'Users and their roles',role:'Role',super_admin:'Super admin',hr:'HR',grant:'Grant role',roleHint:'Create the login first in Supabase → Authentication → Users, then grant the role here.',
+myContact:'My contact details',noProfile:'Your account is not linked to an employee file yet. Ask HR to add your work email to your file.',welcome:'Welcome',noAccess:'You have no permissions yet. Contact the system admin.',
+err:{NOT_ALLOWED:'You are not allowed to do this.',ALLOCATION_OVER_100:'Total cost allocation for this person would exceed 100%.',employments_one_sponsor:'This person already has a sponsoring company. Only one company can sponsor.',PERSON_NOT_FOUND:'No person with this Emirates ID.',USER_NOT_FOUND:'No login with this email. Create it in Supabase first.',people_emirates_id_no_key:'This Emirates ID belongs to another person. Use "Add existing person".',people_work_email_key:'This work email belongs to another person.',employments_person_id_company_id_key:'This person is already in this company.',employments_company_id_employee_code_key:'Employee code already used in this company.',MANAGER_NOT_IN_COMPANY:'The chosen manager does not work in this company.',user_roles_unique:'This role is already granted.','Invalid login credentials':'Wrong email or password.'}}};
+let lang='ar';try{lang=localStorage.getItem('hr_lang')||'ar'}catch(e){}
+const t=k=>T[lang][k]??k;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll('[data-lang]').forEach(b=>b.textContent=lang==='ar'?'English':'العربية')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-lang]')){lang=lang==='ar'?'en':'ar';try{localStorage.setItem('hr_lang',lang)}catch(x){}applyLang();if(S.me)route()}});
+
+/* ---------- helpers ---------- */
+function toast(msg,isErr){const d=document.createElement('div');d.className='toast'+(isErr?' err':'');d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),isErr?6000:2500)}
+function errMsg(e){const m=(e&&(e.message||e.error_description||e.details))||String(e);const map=T[lang].err;for(const k in map)if(m.includes(k))return map[k];return m}
+function fail(e){console.error(e);toast(errMsg(e),true)}
+async function q(p){const r=await p;if(r.error)throw r.error;return r.data}
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const daysLeft=s=>s?Math.round((new Date(s+'T00:00:00')-today())/864e5):null;
+const pname=p=>p?(lang==='ar'&&p.full_name_ar?p.full_name_ar:`${p.first_name_en||''} ${p.last_name_en||''}`.trim()):'';
+const cname=c=>c?(lang==='ar'&&c.name_ar?c.name_ar:c.name_en):'';
+const coById=id=>S.companies.find(c=>c.id===id);
+const isSuper=()=>!!S.me?.is_super_admin;
+const isHR=cid=>isSuper()||(S.me?.hr_companies||[]).includes(cid);
+const hrCos=()=>S.companies.filter(c=>isHR(c.id));
+const isStaff=()=>isSuper()||(S.me?.hr_companies||[]).length>0||S.me?.is_manager;
+const initials=p=>((p.first_name_en||'?')[0]+(p.last_name_en||'')[0]||'').toUpperCase();
+function lvl(d){return d==null?'':d<0?'expired':d<=30?'critical':d<=60?'warning':'notice'}
+function daysTxt(d){return d<0?`${t('expiredAgo')} ${-d} ${t('days')}`:`${d} ${t('days')}`}
+
+/* generic modal */
+function modal(title,inner,onSave,saveLabel){
+  const w=document.createElement('div');w.className='modal';
+  w.innerHTML=`<form class="box"><h2>${esc(title)}</h2>${inner}<div class="acts"><button type="button" class="btn ghost" data-x>${t('cancel')}</button>${onSave?`<button class="btn pri" type="submit">${esc(saveLabel||t('save'))}</button>`:''}</div></form>`;
+  document.body.appendChild(w);
+  const f=w.querySelector('form');const close=()=>w.remove();
+  w.querySelector('[data-x]').onclick=close;w.addEventListener('click',e=>{if(e.target===w)close()});
+  f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('.btn.pri');b.disabled=true;try{await onSave(f);close()}catch(x){fail(x)}finally{b.disabled=false}});
+  setTimeout(()=>f.querySelector('input,select,textarea')?.focus(),30);return f;
+}
+function confirmBox(msg){return new Promise(res=>{const f=modal(t('delete'),`<p>${esc(msg)}</p>`,async()=>res(true),t('delete'));f.querySelector('.btn.pri').classList.add('danger');f.querySelector('[data-x]').addEventListener('click',()=>res(false))})}
+
+/* field builder: spec = [key,type,opts] */
+function fields(spec,v={}){return spec.map(([k,type,o={}])=>{
+  const id='f_'+k,val=v[k]??o.def??'',req=o.req?' required':'',lab=`<span class="${o.req?'req':''}">${esc(o.label||t(k))}</span>`;
+  if(type==='sec')return `<div class="sec">${esc(t(k))}</div>`;
+  if(type==='check')return `<label class="fld chk"><input type="checkbox" id="${id}" name="${k}"${val?' checked':''}><span>${esc(o.label||t(k))}</span></label>`;
+  if(type==='select')return `<label class="fld">${lab}<select id="${id}" name="${k}"${req}>${o.blank===false?'':'<option value="">—</option>'}${o.opts.map(([ov,ol])=>`<option value="${esc(ov)}"${String(ov)===String(val)?' selected':''}>${esc(ol)}</option>`).join('')}</select></label>`;
+  if(type==='textarea')return `<label class="fld" style="grid-column:1/-1">${lab}<textarea id="${id}" name="${k}">${esc(val)}</textarea></label>`;
+  if(type==='file')return `<label class="fld" style="grid-column:1/-1">${lab}<input type="file" id="${id}" name="${k}" accept="application/pdf,image/jpeg,image/png,image/webp"${req}></label>`;
+  return `<label class="fld">${lab}<input type="${type}" id="${id}" name="${k}" value="${esc(val)}"${req}${o.ltr?' dir="ltr"':''}${o.attrs||''}></label>`}).join('')}
+function readForm(f,spec){const o={};for(const [k,type] of spec){if(type==='sec'||type==='file')continue;const el=f.elements[k];if(!el)continue;if(type==='check')o[k]=el.checked;else{const v=el.value.trim();o[k]=v===''?null:(type==='number'?Number(v):v)}}return o}
+const opt=keys=>keys.map(k=>[k,t(k)]);
+
+const PERSON=[['first_name_en','text',{req:1,ltr:1}],['last_name_en','text',{req:1,ltr:1}],['full_name_ar','text'],['preferred_name','text'],['date_of_birth','date'],['gender','select',{opts:opt(['male','female'])}],['nationality','text',{ltr:1,attrs:' maxlength="2" style="text-transform:uppercase"'}],['marital_status','select',{opts:opt(['single','married','divorced','widowed'])}],['mobile','tel',{ltr:1}],['personal_email','email',{ltr:1}],['work_email','email',{ltr:1}],['emirates_id_no','text',{ltr:1,attrs:' placeholder="784-XXXX-XXXXXXX-X"'}],['passport_no','text',{ltr:1}],['home_address','text'],['emergency_name','text'],['emergency_relation','text'],['emergency_phone','tel',{ltr:1}]];
+const empSpec=(cos)=>[['company_id','select',{req:1,opts:cos.map(c=>[c.id,cname(c)])}],['employee_code','text',{ltr:1}],['job_title_en','text',{ltr:1}],['job_title_ar','text'],['department_id','select',{opts:[]}],['office_id','select',{opts:[]}],['manager_person_id','select',{opts:[]}],['hire_date','date',{req:1}],['kind','select',{blank:false,opts:opt(['full_time','part_time','temporary','freelance'])}],['contract_type','select',{blank:false,opts:opt(['unlimited','limited'])}],['probation_end_date','date'],['contract_end_date','date'],['is_sponsor','check'],['cost_allocation_pct','number',{def:100,attrs:' min="0" max="100" step="0.01"'}],['mohre_person_no','text',{ltr:1}],['labour_card_no','text',{ltr:1}],['status','select',{blank:false,opts:opt(['active','on_notice','terminated'])}],['end_date','date'],['end_reason','text']];
+
+async function fillCompanyOptions(f,cid,cur={}){
+  const sets=[['department_id',cid?q(sb.from('departments').select('id,name_en,name_ar').eq('company_id',cid).order('name_en')):[] ,d=>[d.id,lang==='ar'&&d.name_ar?d.name_ar:d.name_en]],
+              ['office_id',cid?q(sb.from('offices').select('id,name').eq('company_id',cid).order('name')):[],o=>[o.id,o.name]],
+              ['manager_person_id',cid?q(sb.from('employments').select('person_id, person:people!employments_person_id_fkey(first_name_en,last_name_en,full_name_ar)').eq('company_id',cid).neq('status','terminated')):[],e=>[e.person_id,pname(e.person)]]];
+  for(const [k,p,map] of sets){const el=f.elements[k];if(!el)continue;const rows=await p;el.innerHTML='<option value="">—</option>'+rows.map(map).filter(([id])=>id!==cur.person_id).map(([v,l])=>`<option value="${esc(v)}"${v===cur[k]?' selected':''}>${esc(l)}</option>`).join('')}
+}
+
+/* ---------- state + boot ---------- */
+const S={me:null,companies:[],docTypes:[],filter:''};
+async function loadBase(){
+  S.me=await q(sb.rpc('whoami'));
+  S.companies=await q(sb.from('companies').select('*').order('code'));
+  S.docTypes=await q(sb.from('document_types').select('*').order('sort_order'));
+}
+function show(v){$('#boot').hidden=true;$('#loginView').hidden=v!=='login';$('#appView').hidden=v!=='app'}
+async function start(){
+  applyLang();
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){show('login');return}
+  try{await loadBase()}catch(e){fail(e);show('login');return}
+  $('#whoEmail').textContent=session.user.email;
+  document.querySelectorAll('[data-need]').forEach(a=>{const n=a.dataset.need;a.hidden=!(n==='staff'?isStaff():n==='hr'?(isSuper()||(S.me.hr_companies||[]).length>0):n==='super'?isSuper():n==='person'?!!S.me.person_id:true)});
+  show('app');route();
+}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginMsg').textContent='';const {error}=await sb.auth.signInWithPassword({email:$('#loginEmail').value.trim(),password:$('#loginPass').value});if(error){$('#loginMsg').textContent=errMsg(error);return}start()});
+$('#forgotBtn').onclick=async()=>{const em=$('#loginEmail').value.trim();if(!em){$('#loginMsg').textContent=t('enterEmail');return}const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});$('#loginMsg').textContent=error?errMsg(error):t('resetSent')};
+$('#logoutBtn').onclick=async()=>{await sb.auth.signOut();S.me=null;location.hash='';show('login')};
+sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{const f=modal(t('password'),`<div class="grid">${fields([['password','password',{req:1,ltr:1,attrs:' minlength="8" autocomplete="new-password"'}]])}</div>`,async f=>{const r=await sb.auth.updateUser({password:f.elements.password.value});if(r.error)throw r.error;toast(t('saved'))})},300)});
+
+/* ---------- router ---------- */
+window.addEventListener('hashchange',()=>{if(S.me)route()});
+async function route(){
+  const h=location.hash.slice(1)||(isStaff()?'dashboard':'me');const [view,id]=h.split('-').length>1&&h.startsWith('person-')?['person',h.slice(7)]:[h];
+  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===view||(view==='person'&&a.dataset.nav==='employees')));
+  const m=$('#main');m.innerHTML=`<div class="loading">…</div>`;
+  try{
+    if(!isStaff()&&view!=='me'){if(S.me.person_id)return location.hash='me';m.innerHTML=`<div class="empty">${t('noAccess')}</div>`;return}
+    if(view==='dashboard')await vDash(m);else if(view==='employees')await vEmployees(m);else if(view==='person')await vPerson(m,id);else if(view==='companies')await vCompanies(m);else if(view==='roles')await vRoles(m);else if(view==='me')await vMe(m);else await vDash(m);
+  }catch(e){fail(e);m.innerHTML=`<div class="empty">${esc(errMsg(e))}</div>`}
+}
+function companySelect(){const cos=S.companies;if(cos.length<2)return'';return `<label class="fld" style="min-width:200px"><select id="coFilter"><option value="">${t('allCompanies')}</option>${cos.map(c=>`<option value="${c.id}"${S.filter===c.id?' selected':''}>${esc(cname(c))}</option>`).join('')}</select></label>`}
+function bindFilter(){const s=$('#coFilter');if(s)s.onchange=()=>{S.filter=s.value;route()}}
+
+/* ---------- dashboard ---------- */
+async function vDash(m){
+  const [emps,exp,comp,alloc]=await Promise.all([q(sb.from('employments').select('company_id,person_id,status').neq('status','terminated')),q(sb.from('v_expiring_documents').select('*').order('days_left')),q(sb.from('v_profile_completion').select('*')),q(sb.from('v_allocation_issues').select('*'))]);
+  const F=S.filter,ex=exp.filter(r=>!F||r.company_id===F),em=emps.filter(r=>!F||r.company_id===F);
+  const ids=new Set(em.map(e=>e.person_id));const cp=comp.filter(c=>!F||ids.has(c.person_id));
+  const nExpired=ex.filter(r=>r.days_left<0).length,nCrit=ex.filter(r=>r.days_left>=0&&r.days_left<=30).length,nInc=cp.filter(c=>c.completion_pct<100).length;
+  const people=ids.size||alloc.length?await q(sb.from('people').select('id,first_name_en,last_name_en,full_name_ar')):[];const P=Object.fromEntries(people.map(p=>[p.id,p]));
+  const dt=Object.fromEntries(S.docTypes.map(d=>[d.code,d]));
+  m.innerHTML=`<div class="top"><div><p class="mut small">${t('welcome')}</p><h1>${t('dashboard')}</h1></div><div class="tools">${companySelect()}</div></div>
+  <div class="kpis"><div class="kpi key"><span class="mut small">${t('critical')}</span><b class="num">${nCrit}</b></div><div class="kpi"><span class="mut small">${t('expired')}</span><b class="num lv-expired">${nExpired}</b></div><div class="kpi"><span class="mut small">${t('headcount')}</span><b class="num">${ids.size}</b></div><div class="kpi"><span class="mut small">${t('incomplete')}</span><b class="num">${nInc}</b></div></div>
+  <div class="dash"><section class="panel board"><h2>${t('expBoard')}</h2>${ex.length?ex.slice(0,40).map(r=>{const d=r.days_left,l=lvl(d),w=d<0?100:Math.max(4,100-d/90*100);const who=r.scope==='company'?cname(coById(r.company_id)):pname(P[r.person_id])||r.person_name;const href=r.scope==='company'?'#companies':'#person-'+r.person_id;
+    return `<a class="r" href="${href}" style="color:inherit;text-decoration:none"><span class="who"><b>${esc(who)}</b><small>${esc(lang==='ar'?r.type_name_ar:r.type_name_en)} · <span class="num">${esc(r.expiry_date)}</span></small></span><span class="bar lv-${l}"><i style="width:${w}%"></i></span><span class="d num lv-${l}">${esc(daysTxt(d))}</span></a>`}).join(''):`<div class="empty">${t('noExp')}</div>`}</section>
+  <div style="display:flex;flex-direction:column;gap:16px"><section class="panel headcount"><h2>${t('byCompany')}</h2>${S.companies.map(c=>`<div class="r"><span>${esc(cname(c))}</span><b class="num">${new Set(emps.filter(e=>e.company_id===c.id).map(e=>e.person_id)).size}</b></div>`).join('')}</section>
+  <section class="panel"><h2>${t('lowest')}</h2>${cp.filter(c=>c.completion_pct<100).sort((a,b)=>a.completion_pct-b.completion_pct).slice(0,8).map(c=>`<a href="#person-${c.person_id}" class="r" style="display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:10px;align-items:center;padding:7px 0;color:inherit;text-decoration:none"><span>${esc(pname(P[c.person_id])||'—')}</span><span class="bar" style="color:var(--slate)"><i style="width:${c.completion_pct}%"></i></span><span class="num small" style="text-align:end">${c.completion_pct}%</span></a>`).join('')||`<p class="mut">—</p>`}</section>
+  <section class="panel"><h2>${t('allocIssues')}</h2>${alloc.length?alloc.map(a=>`<a href="#person-${a.person_id}" class="r" style="display:flex;justify-content:space-between;padding:7px 0;color:inherit;text-decoration:none"><span>${esc(pname(P[a.person_id])||'—')}</span><b class="num lv-warning">${Number(a.total_pct)}%</b></a>`).join(''):`<p class="mut">${t('allocNone')}</p>`}</section></div></div>`;
+  bindFilter();
+}
+
+/* ---------- employees ---------- */
+async function vEmployees(m){
+  const [ppl,comp]=await Promise.all([q(sb.from('people').select('id,first_name_en,last_name_en,full_name_ar,emirates_id_no,work_email,is_active,employments!employments_person_id_fkey(id,company_id,employee_code,job_title_en,job_title_ar,status,is_sponsor)').order('first_name_en')),q(sb.from('v_profile_completion').select('person_id,completion_pct'))]);
+  const C=Object.fromEntries(comp.map(c=>[c.person_id,c.completion_pct]));
+  const canAdd=hrCos().length>0;
+  m.innerHTML=`<div class="top"><h1>${t('employees')}</h1><div class="tools">${companySelect()}${canAdd?`<button class="btn" id="addShared" type="button">${t('addShared')}</button><button class="btn pri" id="addEmp" type="button">${t('addEmployee')}</button>`:''}</div></div>
+  <label class="fld" style="max-width:420px;margin-bottom:12px"><input id="empSearch" type="search" placeholder="${esc(t('search'))}"></label><div id="empList"></div>`;
+  const draw=()=>{const s=$('#empSearch').value.trim().toLowerCase(),F=S.filter;
+    const rows=ppl.filter(p=>(!F||p.employments.some(e=>e.company_id===F))&&(!s||[p.first_name_en,p.last_name_en,p.full_name_ar,p.emirates_id_no,p.work_email,...p.employments.map(e=>e.employee_code)].some(x=>(x||'').toLowerCase().includes(s))));
+    $('#empList').innerHTML=rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>${t('name')}</th><th>${t('company')}</th><th>${t('jobTitle')}</th><th>${t('completion')}</th><th>${t('status')}</th></tr></thead><tbody>${rows.map(p=>{const e=p.employments[0]||{};return `<tr class="row" data-id="${p.id}"><td data-l="${t('name')}"><b>${esc(pname(p))}</b><div class="mut small num" dir="ltr">${esc(p.emirates_id_no||p.work_email||'')}</div></td><td data-l="${t('company')}">${p.employments.map(x=>`<span class="tag${x.is_sponsor?' sp':''}">${esc(coById(x.company_id)?.code||'')}${x.employee_code?` <span class="num">${esc(x.employee_code)}</span>`:''}</span>`).join('')}</td><td data-l="${t('jobTitle')}">${esc(lang==='ar'&&e.job_title_ar?e.job_title_ar:e.job_title_en||'')}</td><td data-l="${t('completion')}"><span class="num">${C[p.id]??'—'}%</span></td><td data-l="${t('status')}">${esc(t(e.status||'active'))}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${t('noEmployees')}</div>`;
+    document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>location.hash='person-'+r.dataset.id)};
+  $('#empSearch').oninput=draw;draw();bindFilter();
+  if(canAdd){$('#addEmp').onclick=addEmployeeModal;$('#addShared').onclick=addSharedModal}
+}
+function addEmployeeModal(){
+  const es=empSpec(hrCos());const spec=[...PERSON,['employment','sec'],...es];
+  const f=modal(t('addEmployee'),`<div class="grid">${fields(spec,{company_id:S.filter&&isHR(S.filter)?S.filter:hrCos()[0]?.id,is_sponsor:true})}</div>`,async f=>{const all=readForm(f,spec);const per={},emp={};PERSON.forEach(([k])=>per[k]=all[k]);es.forEach(([k])=>emp[k]=all[k]);if(per.nationality)per.nationality=per.nationality.toUpperCase();const id=await q(sb.rpc('create_employee',{p_person:per,p_employment:emp}));toast(t('saved'));location.hash='person-'+id});
+  const cs=f.elements.company_id;cs.onchange=()=>fillCompanyOptions(f,cs.value).catch(fail);cs.onchange();
+}
+function addSharedModal(){
+  const es=empSpec(hrCos());const spec=[['emirates_id_no','text',{req:1,ltr:1}],...es];
+  const f=modal(t('addShared'),`<p class="mut">${t('sharedHint')}</p><div class="grid">${fields(spec,{company_id:S.filter&&isHR(S.filter)?S.filter:hrCos()[0]?.id,is_sponsor:false,cost_allocation_pct:0,kind:'part_time'})}</div>`,async f=>{const all=readForm(f,spec);const emp={};es.forEach(([k])=>emp[k]=all[k]);const id=await q(sb.rpc('add_existing_person_to_company',{p_emirates_id:all.emirates_id_no,p_employment:emp}));toast(t('saved'));location.hash='person-'+id;route()});
+  const cs=f.elements.company_id;cs.onchange=()=>fillCompanyOptions(f,cs.value).catch(fail);cs.onchange();
+}
+
+/* ---------- person ---------- */
+let personTab='personal';
+async function vPerson(m,id){
+  const [p,emps,docs,deps,comp]=await Promise.all([q(sb.from('people').select('*').eq('id',id).single()),q(sb.from('employments').select('*, department:departments(name_en,name_ar), office:offices(name), manager:people!employments_manager_person_id_fkey(first_name_en,last_name_en,full_name_ar)').eq('person_id',id).order('created_at')),q(sb.from('person_documents').select('*').eq('person_id',id).order('expiry_date',{nullsFirst:false})),q(sb.from('dependents').select('*').eq('person_id',id).order('created_at')),q(sb.from('v_profile_completion').select('*').eq('person_id',id))]);
+  const canEdit=isSuper()||emps.some(e=>isHR(e.company_id));const pc=comp[0];
+  m.innerHTML=`<div class="top"><div class="ph"><div class="av num">${esc(initials(p))}</div><div><h1>${esc(pname(p))}</h1><div class="list" style="margin-top:6px">${emps.map(e=>`<span class="tag${e.is_sponsor?' sp':''}">${esc(cname(coById(e.company_id)))}${e.is_sponsor?' · '+t('sponsor'):''}</span>`).join('')}${pc?`<span class="tag num">${pc.completion_pct}%</span>`:''}</div></div></div><div class="tools"><a class="btn ghost" href="#employees">← ${t('employees')}</a></div></div>
+  ${pc&&(pc.missing_documents.length||pc.missing_fields.length)?`<div class="panel small" style="margin-bottom:8px">${pc.missing_documents.length?`<b>${t('missingDocs')}:</b> ${pc.missing_documents.map(c=>esc(dtName(c))).join('، ')}<br>`:''}${pc.missing_fields.length?`<b>${t('missingFields')}:</b> ${pc.missing_fields.map(k=>esc(t(k))).join('، ')}`:''}</div>`:''}
+  <div class="tabs">${['personal','employment','documents','dependents'].map(k=>`<button type="button" data-tab="${k}" class="${personTab===k?'on':''}">${t(k)}</button>`).join('')}</div><div id="tabBody"></div>`;
+  const body=$('#tabBody');
+  const draw=()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===personTab));
+    if(personTab==='personal'){body.innerHTML=`${canEdit?`<div class="tools" style="justify-content:flex-end;margin-bottom:10px"><button class="btn" id="editP" type="button">${t('edit')}</button></div>`:''}<dl class="dl">${PERSON.map(([k,type])=>`<div><dt>${t(k)}</dt><dd${['text','email','tel'].includes(type)&&!k.includes('ar')&&!k.includes('address')&&!k.includes('emergency_name')?' dir="ltr" style="text-align:start"':''}>${esc(type==='select'&&p[k]?t(p[k]):p[k]||'—')}</dd></div>`).join('')}</dl>`;
+      if(canEdit)$('#editP').onclick=()=>modal(t('personal'),`<div class="grid">${fields(PERSON,p)}</div>`,async f=>{const o=readForm(f,PERSON);if(o.nationality)o.nationality=o.nationality.toUpperCase();await q(sb.from('people').update(o).eq('id',id));toast(t('saved'));route()})}
+    if(personTab==='employment'){body.innerHTML=`${hrCos().length?`<div class="tools" style="justify-content:flex-end;margin-bottom:10px"><button class="btn" id="addE" type="button">${t('addEmployment')}</button></div>`:''}${emps.length?emps.map(e=>`<div class="emp"><div class="h"><h3>${esc(cname(coById(e.company_id)))} ${e.is_sponsor?`<span class="tag sp">${t('sponsor')}</span>`:''}</h3>${isHR(e.company_id)?`<button class="btn small" type="button" data-ee="${e.id}">${t('edit')}</button>`:''}</div><dl class="dl">${[['employee_code',e.employee_code],['job_title_en',lang==='ar'&&e.job_title_ar?e.job_title_ar:e.job_title_en],['department_id',e.department?(lang==='ar'&&e.department.name_ar?e.department.name_ar:e.department.name_en):''],['office_id',e.office?.name],['manager_person_id',pname(e.manager)],['hire_date',e.hire_date],['kind',t(e.kind)],['contract_type',t(e.contract_type)],['probation_end_date',e.probation_end_date],['cost_allocation_pct',e.cost_allocation_pct+'%'],['mohre_person_no',e.mohre_person_no],['status',t(e.status)]].map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${esc(v||'—')}</dd></div>`).join('')}</dl></div>`).join(''):`<div class="empty">${t('noEmployment')}</div>`}`;
+      document.querySelectorAll('[data-ee]').forEach(b=>b.onclick=()=>{const e=emps.find(x=>x.id===b.dataset.ee);const es=empSpec(S.companies.filter(c=>c.id===e.company_id));const f=modal(t('employment'),`<div class="grid">${fields(es,e)}</div>`,async f=>{const o=readForm(f,es);delete o.company_id;await q(sb.from('employments').update(o).eq('id',e.id));toast(t('saved'));route()});f.elements.company_id.disabled=true;fillCompanyOptions(f,e.company_id,{...e}).catch(fail)});
+      if($('#addE'))$('#addE').onclick=()=>{const cos=hrCos().filter(c=>!emps.some(e=>e.company_id===c.id));if(!cos.length)return toast(T[lang].err.employments_person_id_company_id_key,true);const es=empSpec(cos);const f=modal(t('addEmployment'),`<div class="grid">${fields(es,{is_sponsor:!emps.some(e=>e.is_sponsor&&e.status!=='terminated'),cost_allocation_pct:Math.max(0,100-emps.filter(e=>e.status!=='terminated').reduce((s,e)=>s+Number(e.cost_allocation_pct),0)),kind:'part_time'})}</div>`,async f=>{const o=readForm(f,es);o.person_id=id;await q(sb.from('employments').insert(o));toast(t('saved'));route()});const cs=f.elements.company_id;cs.onchange=()=>fillCompanyOptions(f,cs.value,{person_id:id}).catch(fail);cs.onchange()}}
+    if(personTab==='documents')drawDocs(body,docs,canEdit,{person_id:id});
+    if(personTab==='dependents'){const DS=[['full_name','text',{req:1}],['relation','select',{req:1,opts:opt(['spouse','child','parent','other'])}],['date_of_birth','date'],['gender','select',{opts:opt(['male','female'])}],['emirates_id_no','text',{ltr:1}],['passport_no','text',{ltr:1}]];
+      body.innerHTML=`${canEdit?`<div class="tools" style="justify-content:flex-end;margin-bottom:10px"><button class="btn" id="addD" type="button">${t('add')}</button></div>`:''}${deps.length?`<div class="scroll"><table class="stack"><thead><tr><th>${t('full_name')}</th><th>${t('relation')}</th><th>${t('date_of_birth')}</th><th>${t('emirates_id_no')}</th><th></th></tr></thead><tbody>${deps.map(d=>`<tr><td data-l="${t('full_name')}">${esc(d.full_name)}</td><td data-l="${t('relation')}">${esc(t(d.relation))}</td><td data-l="${t('date_of_birth')}" class="num">${esc(d.date_of_birth||'—')}</td><td data-l="${t('emirates_id_no')}" class="num" dir="ltr">${esc(d.emirates_id_no||'—')}</td><td>${canEdit?`<button class="btn small danger" type="button" data-dd="${d.id}">${t('delete')}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${t('noDeps')}</div>`}`;
+      if(canEdit){$('#addD').onclick=()=>modal(t('dependents'),`<div class="grid">${fields(DS)}</div>`,async f=>{const o=readForm(f,DS);o.person_id=id;await q(sb.from('dependents').insert(o));toast(t('saved'));route()});document.querySelectorAll('[data-dd]').forEach(b=>b.onclick=async()=>{if(!await confirmBox(t('confirmDelete')))return;try{await q(sb.from('dependents').delete().eq('id',b.dataset.dd));toast(t('deleted'));route()}catch(e){fail(e)}})}}
+  };
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{personTab=b.dataset.tab;draw()});draw();
+}
+const dtName=c=>{const d=S.docTypes.find(x=>x.code===c);return d?(lang==='ar'?d.name_ar:d.name_en):c};
+
+/* documents list (person or company) */
+function drawDocs(body,docs,canEdit,owner){
+  const scope=owner.person_id?'person':'company',table=scope==='person'?'person_documents':'company_documents',folder=scope==='person'?`people/${owner.person_id}`:`companies/${owner.company_id}`;
+  const types=S.docTypes.filter(d=>d.scope===scope);
+  const DS=[['type_code','select',{req:1,opts:types.map(d=>[d.code,lang==='ar'?d.name_ar:d.name_en])}],['doc_number','text',{ltr:1}],['issue_date','date'],['expiry_date','date'],...(scope==='person'?[['issuing_country','text',{ltr:1}]]:[]),['notes','textarea'],['file','file']];
+  body.innerHTML=`${canEdit?`<div class="tools" style="justify-content:flex-end;margin-bottom:10px"><button class="btn" type="button" data-adddoc>${t('add')}</button></div>`:''}${docs.length?`<div class="scroll"><table class="stack"><thead><tr><th>${t('type_code')}</th><th>${t('doc_number')}</th><th>${t('expiry_date')}</th><th></th></tr></thead><tbody>${docs.map(d=>{const dl=daysLeft(d.expiry_date),l=lvl(dl);return `<tr><td data-l="${t('type_code')}"><b>${esc(dtName(d.type_code))}</b>${d.notes?`<div class="mut small">${esc(d.notes)}</div>`:''}</td><td data-l="${t('doc_number')}" class="num" dir="ltr">${esc(d.doc_number||'—')}</td><td data-l="${t('expiry_date')}"><span class="num">${esc(d.expiry_date||'—')}</span>${dl!=null&&dl<=90?` <span class="small lv-${l}">(${esc(daysTxt(dl))})</span>`:''}</td><td><div class="list">${d.file_path?`<button class="btn small" type="button" data-open="${esc(d.file_path)}">${t('view')}</button>`:''}${canEdit?`<button class="btn small" type="button" data-ed="${d.id}">${t('edit')}</button><button class="btn small danger" type="button" data-del="${d.id}">${t('delete')}</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${t('noDocs')}</div>`}`;
+  const save=async(f,doc)=>{const o=readForm(f,DS);const file=f.elements.file.files[0];if(file){if(file.size>10485760)throw new Error('> 10MB');const ext=(file.name.split('.').pop()||'pdf').toLowerCase();const path=`${folder}/${o.type_code}-${Date.now()}.${ext}`;const up=await sb.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;o.file_path=path}
+    if(doc){await q(sb.from(table).update(o).eq('id',doc.id));if(file&&doc.file_path)await sb.storage.from(BUCKET).remove([doc.file_path])}else{Object.assign(o,owner);await q(sb.from(table).insert(o))}toast(t('saved'));route()};
+  body.querySelector('[data-adddoc]')?.addEventListener('click',()=>modal(t('documents'),`<div class="grid">${fields(DS)}</div>`,f=>save(f)));
+  body.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const d=docs.find(x=>x.id===b.dataset.ed);modal(t('documents'),`<div class="grid">${fields(DS,d)}</div>`,f=>save(f,d))});
+  body.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!await confirmBox(t('confirmDelete')))return;try{const d=docs.find(x=>x.id===b.dataset.del);await q(sb.from(table).delete().eq('id',d.id));if(d.file_path)await sb.storage.from(BUCKET).remove([d.file_path]);toast(t('deleted'));route()}catch(e){fail(e)}});
+  body.querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{const r=await sb.storage.from(BUCKET).createSignedUrl(b.dataset.open,120);if(r.error)return fail(r.error);window.open(r.data.signedUrl,'_blank','noopener')});
+}
+
+/* ---------- companies ---------- */
+async function vCompanies(m){
+  const cos=S.companies.filter(c=>isHR(c.id));
+  const [deps,offs,docs]=await Promise.all([q(sb.from('departments').select('*').order('name_en')),q(sb.from('offices').select('*').order('name')),q(sb.from('company_documents').select('*').order('expiry_date'))]);
+  const CS=[['name_en','text',{req:1}],['name_ar','text'],['emirate','text'],['trade_license_no','text',{ltr:1}],['trade_license_expiry','date'],['mohre_establishment_no','text',{ltr:1}],['establishment_card_no','text',{ltr:1}],['establishment_card_expiry','date']];
+  m.innerHTML=`<div class="top"><h1>${t('companies')}</h1></div>${cos.map(c=>`<section class="co"><div class="h"><h2>${esc(cname(c))} <span class="tag num">${esc(c.code)}</span></h2><button class="btn small" type="button" data-ec="${c.id}">${t('edit')}</button></div>
+  <dl class="dl">${CS.slice(2).map(([k])=>`<div><dt>${t(k)}</dt><dd class="num">${esc(c[k]||'—')}</dd></div>`).join('')}</dl>
+  <div class="grid" style="margin-top:16px"><div><h3 style="font-size:16px;margin-bottom:8px">${t('departments')}</h3><div class="list">${deps.filter(d=>d.company_id===c.id).map(d=>`<span class="tag">${esc(lang==='ar'&&d.name_ar?d.name_ar:d.name_en)} <button class="btn ghost small" style="min-height:24px;padding:0 4px" type="button" data-dd="${d.id}" aria-label="${t('delete')}">×</button></span>`).join('')}<button class="btn small" type="button" data-ad="${c.id}">+ ${t('add')}</button></div></div>
+  <div><h3 style="font-size:16px;margin-bottom:8px">${t('offices')}</h3><div class="list">${offs.filter(o=>o.company_id===c.id).map(o=>`<span class="tag">${esc(o.name)} <button class="btn ghost small" style="min-height:24px;padding:0 4px" type="button" data-do="${o.id}" aria-label="${t('delete')}">×</button></span>`).join('')}<button class="btn small" type="button" data-ao="${c.id}">+ ${t('add')}</button></div></div></div>
+  <h3 style="font-size:16px;margin:18px 0 8px">${t('companyDocs')}</h3><div data-docs="${c.id}"></div></section>`).join('')}`;
+  cos.forEach(c=>drawDocs(m.querySelector(`[data-docs="${c.id}"]`),docs.filter(d=>d.company_id===c.id),true,{company_id:c.id}));
+  m.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>{const c=coById(b.dataset.ec);modal(t('companyInfo'),`<div class="grid">${fields(CS,c)}</div>`,async f=>{await q(sb.from('companies').update(readForm(f,CS)).eq('id',c.id));await loadBase();toast(t('saved'));route()})});
+  m.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{const DS=[['name_en','text',{req:1,label:t('newDept')+' (EN)'}],['name_ar','text',{label:t('newDept')+' (AR)'}]];modal(t('departments'),`<div class="grid">${fields(DS)}</div>`,async f=>{await q(sb.from('departments').insert({...readForm(f,DS),company_id:b.dataset.ad}));toast(t('saved'));route()})});
+  m.querySelectorAll('[data-ao]').forEach(b=>b.onclick=()=>{const OS=[['name','text',{req:1,label:t('newOffice')}],['emirate','text'],['home_address','text',{label:'Address'}]];modal(t('offices'),`<div class="grid">${fields(OS)}</div>`,async f=>{const o=readForm(f,OS);await q(sb.from('offices').insert({name:o.name,emirate:o.emirate,address:o.home_address,company_id:b.dataset.ao}));toast(t('saved'));route()})});
+  m.querySelectorAll('[data-dd]').forEach(b=>b.onclick=async()=>{if(!await confirmBox(t('confirmDelete')))return;try{await q(sb.from('departments').delete().eq('id',b.dataset.dd));route()}catch(e){fail(e)}});
+  m.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{if(!await confirmBox(t('confirmDelete')))return;try{await q(sb.from('offices').delete().eq('id',b.dataset.do));route()}catch(e){fail(e)}});
+}
+
+/* ---------- roles ---------- */
+async function vRoles(m){
+  if(!isSuper()){m.innerHTML=`<div class="empty">${t('noAccess')}</div>`;return}
+  const rows=await q(sb.rpc('list_role_assignments'));
+  const RS=[['email','email',{req:1,ltr:1}],['role','select',{req:1,blank:false,opts:opt(['hr','super_admin'])}],['company_id','select',{opts:S.companies.map(c=>[c.id,cname(c)])}]];
+  m.innerHTML=`<div class="top"><h1>${t('roles')}</h1><div class="tools"><button class="btn pri" type="button" id="grantBtn">${t('grant')}</button></div></div><p class="mut">${t('roleHint')}</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('email')}</th><th>${t('role')}</th><th>${t('company')}</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="${t('email')}" dir="ltr" style="text-align:start">${esc(r.email)}</td><td data-l="${t('role')}">${esc(t(r.role))}</td><td data-l="${t('company')}">${esc(r.company_id?cname(coById(r.company_id)):t('allCompanies'))}</td><td><button class="btn small danger" type="button" data-rr="${r.id}">${t('delete')}</button></td></tr>`).join('')}</tbody></table></div>`;
+  $('#grantBtn').onclick=()=>modal(t('grant'),`<div class="grid">${fields(RS)}</div>`,async f=>{const o=readForm(f,RS);if(o.role==='hr'&&!o.company_id)throw new Error(t('company_id')+' ?');await q(sb.rpc('grant_role',{p_email:o.email,p_role:o.role,p_company_id:o.company_id}));toast(t('saved'));route()});
+  m.querySelectorAll('[data-rr]').forEach(b=>b.onclick=async()=>{if(!await confirmBox(t('confirmDelete')))return;try{await q(sb.from('user_roles').delete().eq('id',b.dataset.rr));toast(t('deleted'));route()}catch(e){fail(e)}});
+}
+
+/* ---------- my profile ---------- */
+async function vMe(m){
+  if(!S.me.person_id){m.innerHTML=`<div class="empty">${t('noProfile')}</div>`;return}
+  const id=S.me.person_id;
+  const [p,emps,docs]=await Promise.all([q(sb.from('people').select('*').eq('id',id).single()),q(sb.from('employments').select('*').eq('person_id',id)),q(sb.from('person_documents').select('*').eq('person_id',id).order('expiry_date'))]);
+  const MS=[['mobile','tel',{ltr:1}],['personal_email','email',{ltr:1}],['home_address','text'],['emergency_name','text'],['emergency_relation','text'],['emergency_phone','tel',{ltr:1}]];
+  m.innerHTML=`<div class="top"><div class="ph"><div class="av num">${esc(initials(p))}</div><div><h1>${esc(pname(p))}</h1><div class="list" style="margin-top:6px">${emps.map(e=>`<span class="tag">${esc(cname(coById(e.company_id)))} · ${esc(lang==='ar'&&e.job_title_ar?e.job_title_ar:e.job_title_en||'')}</span>`).join('')}</div></div></div></div>
+  <section class="panel" style="margin-bottom:16px"><h2>${t('myContact')}</h2><form id="meForm"><div class="grid">${fields(MS,p)}</div><div class="tools" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" type="submit">${t('save')}</button></div></form></section>
+  <section class="panel"><h2>${t('documents')}</h2><div id="meDocs"></div></section>`;
+  drawDocs($('#meDocs'),docs,false,{person_id:id});
+  $('#meForm').addEventListener('submit',async e=>{e.preventDefault();const o=readForm(e.target,MS);try{await q(sb.rpc('update_my_contact',{p_mobile:o.mobile,p_personal_email:o.personal_email,p_home_address:o.home_address,p_emergency_name:o.emergency_name,p_emergency_relation:o.emergency_relation,p_emergency_phone:o.emergency_phone}));toast(t('saved'))}catch(x){fail(x)}});
+}
+
+start().catch(e=>{fail(e);show('login')});
+}
+</script>
+</body>
+</html>
