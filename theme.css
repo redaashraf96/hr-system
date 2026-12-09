@@ -475,6 +475,12 @@ html[data-theme=dark] .celCard{background:linear-gradient(135deg,rgb(245 67 106/
   body.mx .tabs button{min-height:38px;padding:6px 14px;font-size:14px}
 }
 
+/* attendance flags: badges wrap instead of overlapping */
+.flagWrap{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center}
+.flagWrap .pill{flex:none;white-space:normal;line-height:1.35;padding:3px 10px;max-width:100%}
+.st td:has(.flagWrap){align-items:flex-start}
+@media (max-width:600px){.st td .flagWrap{justify-content:flex-end;max-width:72%}}
+
 /* ---------- travel sign-in ---------- */
 .login.tv{position:relative;isolation:isolate;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(20px,3.4vw,48px);color:#e8f2ff;overflow:hidden;
   background:radial-gradient(90% 70% at 70% 110%,rgb(26 155 239/.55),transparent 60%),radial-gradient(60% 50% at 15% 100%,rgb(255 168 92/.18),transparent 70%),linear-gradient(180deg,#040d22 0%,#071a3d 45%,#0b2c5e 100%)}

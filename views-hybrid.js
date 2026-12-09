@@ -13,7 +13,7 @@ Object.assign(A.D, {
 });
 const flagTxt = f => f.startsWith('out_') ? `${t('f_' + f.slice(4))} (${t('f_out')})` : t('f_' + f);
 const BAD = ['no_qr', 'outside_office', 'wrong_branch', 'home_unapproved', 'away_from_home', 'shared_device', 'device_changed', 'no_location'];
-const flagPills = fl => (fl || []).map(f => `<span class="pill ${BAD.includes(f.replace(/^out_/, '')) ? 'bad' : 'warn'}">${esc(flagTxt(f))}</span>`).join(' ');
+const flagPills = fl => { fl = (fl || []).filter((f, i, a) => a.findIndex(x => flagTxt(x) === flagTxt(f)) === i); return fl.length ? `<span class="flagWrap">${fl.map(f => `<span class="pill ${BAD.includes(f.replace(/^out_/, '')) ? 'bad' : 'warn'}">${esc(flagTxt(f))}</span>`).join('')}</span>` : ''; };
 A.flagPills = flagPills;
 
 /* ---------- live board ---------- */
