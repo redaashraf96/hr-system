@@ -284,4 +284,35 @@ async function mapPicker(f) {
       $$('[data-h]', box).forEach(b => b.onclick = () => { const h = r[b.dataset.h]; set({ lat: Number(h.lat), lng: Number(h.lon) }, true); box.querySelector('.mapHits').innerHTML = ''; }); } catch (x) {} }, 450); });
   setTimeout(() => map.invalidateSize(), 250);
 }
+
+/* =================== WhatsApp alerts settings =================== */
+Object.assign(A.D, {
+  whatsapp: ['واتساب', 'WhatsApp'], waEnabled: ['إرسال التنبيهات على واتساب', 'Send alerts on WhatsApp'], phone_number_id: ['معرّف رقم الهاتف (Phone number ID)', 'Phone number ID'],
+  template_name: ['اسم القالب المعتمد', 'Approved template name'], template_lang: ['لغة القالب', 'Template language'], api_version: ['إصدار الواجهة', 'API version'], daily_cap: ['الحد الأقصى للرسائل يوميًا', 'Daily message cap'],
+  waKinds: ['التنبيهات التي تُرسل على واتساب', 'Alerts sent on WhatsApp'], k_missing: ['للمدير: موظف لم يسجّل حضوره', 'Manager: employee not checked in'], k_reminder: ['للموظف: تذكير بتسجيل الحضور', 'Employee: check-in reminder'],
+  k_request: ['للمدير أو الموارد البشرية: طلب جديد', 'Approver: new request'], k_decision: ['للموظف: الموافقة على طلبه أو رفضه', 'Employee: request decision'], k_summary: ['للموارد البشرية: ملخص من لم يسجّلوا', 'HR: not-checked-in summary'], k_device: ['للموارد البشرية: جهاز جديد', 'HR: new device'],
+  waTest: ['رسالة تجريبية', 'Test message'], waTestTo: ['رقم الهاتف للتجربة', 'Phone for the test'], waSendTest: ['إرسال', 'Send'], waLog: ['آخر الرسائل', 'Recent messages'],
+  queued: ['في الانتظار', 'Queued'], sending: ['جارٍ الإرسال', 'Sending'], sent: ['أُرسلت', 'Sent'], failed: ['فشلت', 'Failed'], expired: ['انتهت', 'Expired'],
+  waHint: ['تصل التنبيهات إلى رقم الهاتف المسجّل في ملف كل موظف أو مدير. رمز الدخول إلى واتساب (Access token) يُحفظ في إعدادات Supabase فقط، ولا يُكتب هنا.', 'Alerts go to the mobile number in each person\'s file. The WhatsApp access token is stored only in Supabase secrets, never here.'],
+  waNotReady: ['لم يكتمل الربط بعد', 'Not connected yet'],
+});
+Object.assign(A.ERR, { BAD_PHONE: ['رقم الهاتف غير صحيح', 'Invalid phone number'] });
+A.cfgWhatsApp = async body => {
+  const [st, log] = await Promise.all([q(sb.from('wa_settings').select('*').eq('id', 1).single()), q(sb.from('wa_outbox').select('*').order('created_at', { ascending: false }).limit(30))]);
+  const canEdit = A.isSuper(), KINDS = ['missing', 'reminder', 'request', 'decision', 'summary', 'device'];
+  const WS = [['phone_number_id', 'text', { ltr: 1 }], ['template_name', 'text', { ltr: 1 }], ['template_lang', 'text', { ltr: 1 }], ['api_version', 'text', { ltr: 1 }], ['daily_cap', 'number', { attrs: ' min="0" max="10000"' }]];
+  const cls = { sent: 'ok', failed: 'bad', expired: 'bad', queued: 'warn', sending: 'info' };
+  body.innerHTML = `<div class="cols"><section class="card"><h2>${t('whatsapp')} ${st.enabled && st.phone_number_id ? `<span class="pill ok">✓</span>` : `<span class="pill warn">${t('waNotReady')}</span>`}</h2>
+      <p class="mut small" style="margin-top:0">${t('waHint')}</p>
+      <form id="waF"><label class="fld chk"><input type="checkbox" name="enabled"${st.enabled ? ' checked' : ''}${canEdit ? '' : ' disabled'}><span><b>${t('waEnabled')}</b></span></label>
+      <div class="grid" style="margin-top:10px">${fields(WS, st)}</div>
+      <div class="sec">${t('waKinds')}</div><div class="list" style="flex-direction:column;align-items:flex-start">${KINDS.map(k => `<label class="fld chk"><input type="checkbox" name="wk" value="${k}"${(st.kinds || []).includes(k) ? ' checked' : ''}${canEdit ? '' : ' disabled'}><span>${t('k_' + k)}</span></label>`).join('')}</div>
+      ${canEdit ? `<div class="tools" style="margin-top:12px"><button class="btn pri" type="submit">${t('save')}</button></div>` : ''}</form></section>
+    <section class="card"><h2>${t('waTest')}</h2><div class="tools"><label class="fld" style="flex:1"><span>${t('waTestTo')}</span><input id="waTo" type="tel" dir="ltr" placeholder="05XXXXXXXX"></label><button class="btn" type="button" id="waT">${t('waSendTest')}</button></div><p class="mut small" id="waTr" role="status"></p>
+      <h2 style="margin-top:16px">${t('waLog')}</h2>${log.map(x => `<div class="list" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc((x.params || [])[0] || '')}</b><div class="mut small n" dir="ltr">+${esc(x.to_phone)} · ${esc(new Date(x.created_at).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</div>${x.error ? `<div class="small lv-critical">${esc(x.error)}</div>` : ''}</span><span class="pill ${cls[x.status] || ''}">${t(x.status)}</span></div>`).join('') || `<p class="mut">${t('none')}</p>`}</section></div>`;
+  if (!canEdit) $$('#waF input', body).forEach(i => i.disabled = true);
+  $('#waF', body).addEventListener('submit', async e => { e.preventDefault(); const f = e.target; try { const o = readForm(f, WS); o.enabled = f.elements.enabled.checked; o.kinds = $$('[name=wk]:checked', f).map(i => i.value); o.updated_at = new Date().toISOString(); o.updated_by = S.user.id; o.daily_cap = Number(o.daily_cap || 500); await q(sb.from('wa_settings').update(o).eq('id', 1)); toast(t('saved')); A.cfgWhatsApp(body); } catch (x) { fail(x); } });
+  $('#waT', body).onclick = async () => { const b = $('#waT', body); b.disabled = true; try { const id = await q(sb.rpc('wa_test', { p_phone: $('#waTo', body).value })); $('#waTr', body).textContent = t('queued') + '…';
+    for (let i = 0; i < 8; i++) { await new Promise(r => setTimeout(r, 2000)); const x = await q(sb.from('wa_outbox').select('status,error').eq('id', id).single()); $('#waTr', body).textContent = t(x.status) + (x.error ? ' — ' + x.error : ''); if (!['queued', 'sending'].includes(x.status)) break; } } catch (x) { fail(x); } b.disabled = false; };
+};
 })();

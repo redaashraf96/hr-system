@@ -216,8 +216,8 @@ views.config = async m => {
       $$('[data-ds]', body).forEach(x => x.onclick = async () => { if (!await confirmBox(t('confirmDelete'))) return; try { await q(sb.from('shifts').delete().eq('id', x.dataset.ds)); route(); } catch (e) { fail(e); } }); },
     leaveTypes: () => { body.innerHTML = table([{ h: t('name'), f: l => esc(L(l.name_ar, l.name_en)) }, { h: t('days'), r: 1, f: l => l.annual_days }, { h: 'Accrual', f: l => esc(l.accrual) }, { h: t('paid'), f: l => l.paid ? '✓' : '✗' }], S.leaveTypes) + `<p class="mut small">${A.lang === 'ar' ? 'تُستحق الإجازة السنوية شهريًا (2.5 يوم شهريًا حتى 30 يومًا). والمرضية وفق القانون: 15 يومًا بأجر كامل، ثم 30 يومًا بنصف الأجر.' : 'Annual accrues monthly (2.5 days/month up to 30). Sick per law: 15 full-pay days, then 30 half-pay.'}</p>`; },
   };
-  T.staffWeekends = () => A.cfgWeekends(body).catch(fail);
-  tabs($('#cfgTabs'), ['schedule', 'staffWeekends', 'shifts', 'holidays', 'leaveTypes'], 'schedule', k => T[k]()); T.schedule();
+  T.staffWeekends = () => A.cfgWeekends(body).catch(fail); T.whatsapp = () => A.cfgWhatsApp(body).catch(fail);
+  tabs($('#cfgTabs'), ['schedule', 'staffWeekends', 'shifts', 'holidays', 'leaveTypes', 'whatsapp'], 'schedule', k => T[k]()); T.schedule();
 };
 A.D.paid = ['مدفوعة', 'Paid'];
 
