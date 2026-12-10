@@ -543,6 +543,7 @@ html[data-theme=dark] .celCard{background:linear-gradient(135deg,rgb(245 67 106/
 .tvBody{padding:30px 28px 6px;display:flex;flex-direction:column}
 .tvBody > div{display:flex;flex-direction:column;gap:12px}
 .tvBody h2{font-size:22px;font-weight:600;margin:2px 0 4px}
+.tvBody .pwBox{display:block}
 .tvBody .fld input{min-height:48px;background:#f6f7fa;border-color:transparent;border-radius:14px}
 .tvBody .fld input:focus{background:#fff;outline:2px solid var(--acc)}
 .tvBtn{min-height:52px;justify-content:center;border:0;border-radius:14px;background:linear-gradient(135deg,#22a5f5,#0b7fd9);color:#fff;font-size:16px;font-weight:600;box-shadow:0 12px 26px rgb(26 155 239/.35);margin-top:4px;gap:10px}

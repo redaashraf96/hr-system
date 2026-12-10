@@ -82,6 +82,18 @@ function board() {
   draw(); bTimer = setInterval(() => { if ($('#loginView').hidden) return clearInterval(bTimer); bOff = (bOff + 1) % rows.length; draw(); }, 3600);
 }
 function passDate() { const d = $('#tvDate'); if (d) d.textContent = new Date().toLocaleDateString(A.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Dubai' }); }
+/* show / hide the password on the sign-in form */
+document.addEventListener('click', e => {
+  const b = e.target.closest('#loginEye'); if (!b) return;
+  const i = $('#loginPass'), show = i.type === 'password';
+  i.type = show ? 'text' : 'password'; b.classList.toggle('on', show); b.setAttribute('aria-pressed', show);
+  b.setAttribute('aria-label', A.lang === 'ar' ? (show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور') : (show ? 'Hide password' : 'Show password'));
+  b.innerHTML = show ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+                  : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  i.focus();
+});
+// hide it again after signing in or leaving the page
+document.addEventListener('submit', e => { if (e.target.id === 'loginForm') { const i = $('#loginPass'); if (i && i.type === 'text') $('#loginEye').click(); } }, true);
 const on = () => { if ($('#loginView') && !$('#loginView').hidden) { sky(); board(); passDate(); } };
 new MutationObserver(on).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 document.addEventListener('click', e => { if (e.target.closest('[data-lang]')) setTimeout(() => { if (!$('#loginView').hidden) { board(); passDate(); } }, 40); });
