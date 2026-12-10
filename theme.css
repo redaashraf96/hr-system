@@ -540,7 +540,7 @@ html[data-theme=dark] .celCard{background:linear-gradient(135deg,rgb(245 67 106/
 .tvTear{position:relative;height:22px;margin:0}
 .tvTear::before{content:"";position:absolute;inset-inline:22px;top:50%;border-top:2px dashed #e5e7eb}
 .tvTear::after{content:"";position:absolute;top:0;left:-11px;right:-11px;height:22px;background:radial-gradient(circle at 11px 11px,#071a3d 10.5px,transparent 11px) left/22px 22px no-repeat,radial-gradient(circle at 11px 11px,#0a2756 10.5px,transparent 11px) right/22px 22px no-repeat}
-.tvBody{padding:8px 22px 6px;display:flex;flex-direction:column}
+.tvBody{padding:30px 28px 6px;display:flex;flex-direction:column}
 .tvBody > div{display:flex;flex-direction:column;gap:12px}
 .tvBody h2{font-size:22px;font-weight:600;margin:2px 0 4px}
 .tvBody .fld input{min-height:48px;background:#f6f7fa;border-color:transparent;border-radius:14px}
@@ -554,7 +554,7 @@ html[data-theme=dark] .celCard{background:linear-gradient(135deg,rgb(245 67 106/
 .tvHint{margin:0;color:var(--mut);font-size:14px}
 .tvCode{text-align:center;font-size:26px!important;letter-spacing:.5em;font-family:Poppins}
 .tvMsg{min-height:20px;margin:8px 0 0;color:var(--red);font-size:14px;text-align:center}
-.tvFoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 22px 18px}
+.tvFoot{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 22px 18px;border-top:1px solid var(--line);margin:10px 28px 0}
 .tvBar{flex:1;height:34px;max-width:220px;opacity:.85;background:repeating-linear-gradient(90deg,#111827 0 2px,transparent 2px 4px,#111827 4px 5px,transparent 5px 8px,#111827 8px 11px,transparent 11px 12px,#111827 12px 13px,transparent 13px 16px)}
 @media (max-width:980px){.login.tv{grid-template-columns:1fr;align-items:start;padding:18px 16px 28px}.tvArt{min-height:0;gap:14px}.tvBoard,.tvQuote,.tvSub{display:none}
   .tvHead{margin-top:20vh}.tvHead h1{font-size:clamp(26px,7vw,36px)}.tvPass{justify-self:center}}
