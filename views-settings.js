@@ -96,5 +96,53 @@ A.cfgAppearance = body => {
 };
 views.appearance = async m => { m.innerHTML = `<div class="top"><h1>${esc(t('appearance'))}</h1></div><div id="apBody"></div>`; A.cfgAppearance($('#apBody', m)); };
 
+/* ---------- change password (Security page, for everyone) ---------- */
+Object.assign(A.D, {
+  changePw: ['تغيير كلمة المرور', 'Change password'], currentPw: ['كلمة المرور الحالية', 'Current password'], newPw: ['كلمة المرور الجديدة', 'New password'], confirmPw: ['تأكيد كلمة المرور الجديدة', 'Confirm new password'],
+  pwRules: ['8 أحرف على الأقل، ويُفضّل مزيج من الحروف الكبيرة والصغيرة والأرقام والرموز.', 'At least 8 characters; a mix of upper and lower case, numbers and symbols is best.'],
+  pwWeak: ['ضعيفة', 'Weak'], pwFair: ['متوسطة', 'Fair'], pwGood: ['جيدة', 'Good'], pwStrong: ['قوية', 'Strong'], showPw: ['إظهار', 'Show'], hidePw: ['إخفاء', 'Hide'],
+  signOutOthers: ['تسجيل الخروج من الأجهزة الأخرى', 'Sign out of other devices'], pwChanged: ['تم تغيير كلمة المرور', 'Password changed'],
+  pwChangeHint: ['للحماية، نتأكد من كلمة المرور الحالية قبل التغيير.', 'For your protection we check your current password first.'],
+});
+Object.assign(A.ERR, { WRONG_CURRENT_PW: ['كلمة المرور الحالية غير صحيحة.', 'The current password is incorrect.'], PASSWORD_MISMATCH: ['كلمتا المرور غير متطابقتين.', 'The passwords do not match.'],
+  SAME_PW: ['كلمة المرور الجديدة يجب أن تختلف عن الحالية.', 'The new password must be different from the current one.'], WEAK_PW: ['كلمة المرور ضعيفة، استخدم 8 أحرف على الأقل مع أرقام.', 'The password is too weak; use at least 8 characters including numbers.'] });
+const pwScore = v => { let s = 0; if (v.length >= 8) s++; if (v.length >= 12) s++; if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++; if (/\d/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v)) s++; return v ? Math.min(4, Math.max(1, s - (v.length < 8 ? 1 : 0))) : 0; };
+const pwField = (name, label, ac) => `<label class="fld full"><span class="req">${esc(t(label))}</span><span class="pwBox"><input name="${name}" type="password" required dir="ltr" autocomplete="${ac}"${name === 'current' ? '' : ' minlength="8"'}><button type="button" class="pwEye" aria-label="${esc(t('showPw'))}">${ico('eye', 18)}</button></span></label>`;
+A.I.eye = A.I.eye || '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+function pwCard() {
+  return `<section class="card pwCard" style="max-width:720px;margin-bottom:16px"><h2>${ico('lock', 18)} ${esc(t('changePw'))}</h2><p class="mut small">${esc(t('pwChangeHint'))}</p>
+  <form id="pwF" class="grid" autocomplete="on"><input type="email" name="username" autocomplete="username" value="${esc(S.user?.email || '')}" hidden readonly>
+    ${pwField('current', 'currentPw', 'current-password')}${pwField('pw1', 'newPw', 'new-password')}
+    <div class="full pwMeter" aria-live="polite"><i></i><i></i><i></i><i></i><span id="pwLbl" class="small mut">${esc(t('pwRules'))}</span></div>
+    ${pwField('pw2', 'confirmPw', 'new-password')}
+    <label class="fld chk full"><input type="checkbox" name="others" checked> <span>${esc(t('signOutOthers'))}</span></label>
+    <div class="full"><button class="btn pri" type="submit">${esc(t('changePw'))}</button></div></form></section>`;
+}
+function wirePw(m) {
+  const f = $('#pwF', m); if (!f) return;
+  $$('.pwEye', f).forEach(b => b.onclick = () => { const i = b.previousElementSibling, show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.setAttribute('aria-label', t(show ? 'hidePw' : 'showPw')); b.classList.toggle('on', show); });
+  f.elements.pw1.oninput = () => { const sc = pwScore(f.elements.pw1.value); $$('.pwMeter i', f).forEach((x, i) => x.className = i < sc ? 's' + sc : ''); $('#pwLbl', f).textContent = sc ? t(['pwWeak', 'pwWeak', 'pwFair', 'pwGood', 'pwStrong'][sc]) : t('pwRules'); };
+  f.onsubmit = async e => {
+    e.preventDefault(); const b = f.querySelector('.btn.pri'); b.disabled = true;
+    try {
+      const cur = f.elements.current.value, p1 = f.elements.pw1.value, p2 = f.elements.pw2.value;
+      if (p1 !== p2) throw new Error('PASSWORD_MISMATCH');
+      if (p1 === cur) throw new Error('SAME_PW');
+      if (p1.length < 8 || pwScore(p1) < 2) throw new Error('WEAK_PW');
+      // check the current password on a separate, throw-away client so the open session is untouched
+      const tmp = window.supabase.createClient(A.sbUrl, A.sbKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'hr-pw-check' } });
+      const chk = await tmp.auth.signInWithPassword({ email: S.user.email, password: cur });
+      if (chk.error) throw new Error('WRONG_CURRENT_PW');
+      try { await tmp.auth.signOut({ scope: 'local' }); } catch (x) {}
+      const r = await sb.auth.updateUser({ password: p1 });
+      if (r.error) { const c = r.error.code || r.error.message || ''; throw new Error(/same/i.test(c) ? 'SAME_PW' : /weak/i.test(c) ? 'WEAK_PW' : r.error.message); }
+      if (f.elements.others.checked) { try { await sb.auth.signOut({ scope: 'others' }); } catch (x) {} }
+      f.reset(); f.elements.pw1.oninput(); toast(t('pwChanged'));
+    } catch (er) { fail(er); } finally { b.disabled = false; }
+  };
+}
+const prevSecurity = views.security;
+views.security = async m => { await prevSecurity(m); const top = $('.top', m); top ? top.insertAdjacentHTML('afterend', pwCard()) : m.insertAdjacentHTML('afterbegin', pwCard()); wirePw(m); };
+
 A.applyTheme();
 })();

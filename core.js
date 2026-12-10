@@ -304,5 +304,5 @@ function table(cols, rows, o = {}) {
 const deviceId = () => { try { let d = localStorage.getItem('hr_device'); if (!d) { d = 'dv-' + crypto.randomUUID(); localStorage.setItem('hr_device', d); } return d; } catch (e) { return null; } };
 return { sb, BUCKET, S, D, ERR, deviceId, t, L, esc, $, $$, q, toast, fail, errMsg, pad, ymd, today, parseD, addDays, daysLeft, monthStart, money, fmtD, fmtT, monthName, lvl, daysTxt, pill, opt, downloadText, csvRow, parseCSV,
   pname, pn, personById, cname, cn, coById, isSuper, isHR, anyHR, hrCos, isMgr, isStaff, initials, dtName, ltName, inFilter, filterCos, fields, readForm, modal, confirmBox, uploadFile, openFile, personOpts, coOpts,
-  views, route, reload, start, show, drawDocs, I, drawNav, setPassword, counts, get payrollOn() { return feat('payroll'); }, feat, featOfView, setFeatures: f => { FEAT = f || {}; }, tabs, seg, table, refreshCounts, get lang() { return lang; } };
+  views, route, reload, start, show, drawDocs, I, drawNav, setPassword, counts, get payrollOn() { return feat('payroll'); }, sbUrl: SB_URL, sbKey: SB_KEY, feat, featOfView, setFeatures: f => { FEAT = f || {}; }, tabs, seg, table, refreshCounts, get lang() { return lang; } };
 })();
